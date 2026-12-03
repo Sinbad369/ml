@@ -241,3 +241,49 @@ Why does the course start with Google Colab instead of installing tools on your 
 > Colab gives you a pre-fueled car in your browser so you learn to drive Python on day one—you only build your own local workshop (VS Code + `.py` files) once you're ready for heavy multi-file projects!
 
 
+### Question 9 ([Assessment] Intro to Python & Programming)
+Your Colab runtime times out and is shut down. Which of these is still there when you reopen the notebook later?
+
+- An image file your code saved on the runtime
+- Model weights you trained and saved on the runtime
+- A CSV file you uploaded to the runtime
+- The notebook's code, outputs and markdown text ✅
+
+![](../../00-Attachments/Pasted%20image%2020261203235100.png)
+
+> [!info] Rule
+> Google Colab separates your **`.ipynb` notebook file** (stored persistently in Google Drive) from the **cloud runtime** (a temporary virtual machine):
+> - **Survives runtime shutdown:** Everything inside the `.ipynb` document itself—your **code cells, rendered outputs, and Markdown text**.
+> - **Wiped on runtime shutdown:** All RAM variables and every file created or uploaded on the runtime machine (generated images, trained model weights, uploaded CSVs) unless explicitly saved to Google Drive or downloaded.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`An image file your code saved on the runtime`) is deleted because files written to the runtime's local disk disappear when the VM shuts down.
+> - **Option 2** (`Model weights you trained and saved on the runtime`) are wiped along with the runtime unless mounted and saved to Google Drive or downloaded locally.
+> - **Option 3** (`A CSV file you uploaded to the runtime`) is temporary runtime storage and vanishes upon timeout/disconnect.
+
+> [!tip] Mnemonic: "The Chalkboard Stays Hung on the Wall; Everything on the Desk Gets Swept"
+> Your `.ipynb` notebook is the chalkboard mounted in Google Drive (preserving code, Markdown notes, and printed outputs), while files placed on the runtime machine sit on a rental desk that gets cleared clean after hours!
+
+
+### Question 10 ([Assessment] Intro to Python & Programming)
+Interactive Python notebooks, such as the ones used in Google Colab, are saved with which file extension?
+
+- `.pyc`
+- `.ipynb` ✅
+- `.py`
+- `.md`
+
+![](../../00-Attachments/Pasted%20image%2020261203235225.png)
+
+> [!info] Rule
+> **`.ipynb`** stands for **IPython Notebook**—the standard file format used by Jupyter and Google Colab to store interactive code cells, inline outputs/plots, and Markdown text cells together in one document.
+
+> [!example] Whiteboard / Trap Check
+> - **`.pyc`** (`Python Compiled`): Cached **byte code** automatically generated for the Python Virtual Machine—not an interactive notebook.
+> - **`.py`** (`Python`): Plain-text Python **script** that runs top-to-bottom all at once without cells or saved outputs.
+> - **`.md`** (`Markdown`): Formatted text/notes file only—contains no executable code.
+
+> [!tip] Mnemonic: "`ipy` + `nb` = Interactive Python NoteBook"
+> Read the letters out loud: **I-PY-NB** literally spells **I**nteractive **Py**thon **N**ote**b**ook, whereas `.py**c**` is **c**ompiled byte code!
+
+
