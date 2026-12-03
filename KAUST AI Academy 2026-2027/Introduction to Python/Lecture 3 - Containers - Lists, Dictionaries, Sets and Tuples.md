@@ -75,3 +75,89 @@ Which line sorts the list `scores` from largest to smallest, changing `scores` i
 > Calling `scores.sort(reverse=True)` rearranges the furniture inside the room itself—if you write `scores = scores.sort(...)`, you throw away the room and keep the empty receipt (`None`)!
 
 
+### Question 2 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+Which line raises an error, and which error is it?
+```python
+d = {}
+d["name"] = "Aisha"
+d[2026] = "year"
+d[(3, 7)] = "point"
+d[[3, 7]] = "point"
+```
+
+- Line 4 raises a `TypeError`
+- Line 3 raises a `KeyError`
+- Line 5 raises a `TypeError` ✅
+- No line raises an error
+
+![](../../00-Attachments/Pasted%20image%2020261204012945.png)
+
+> [!info] Rule
+> Dictionary keys in Python must be **immutable (hashable)** so their hash value never changes while inside the dictionary:
+> - **Valid keys:** `str` (`"name"`), `int` (`2026`), and `tuple` of immutables (`(3, 7)`).
+> - **Invalid keys:** Mutable containers like **`list`** (`[3, 7]`) are unhashable—using a list as a key raises `TypeError: unhashable type: 'list'`.
+
+> [!example] Whiteboard / Trap Check
+> - **Line 3 (`d[2026] = "year"`):** Assigning (`=`) to a new key **adds** that key-value pair to the dictionary—`KeyError` only happens when you *read* a missing key (`d[2026]`), not when you assign one! Plus, `2026` (`int`) is completely valid as a key.
+> - **Line 4 (`d[(3, 7)] = "point"`):** `(3, 7)` is a **tuple** (immutable), so it works cleanly as a dictionary key.
+> - **Line 5 (`d[[3, 7]] = "point"`):** `[3, 7]` is a **list** (mutable/unhashable), which triggers `TypeError: unhashable type: 'list'`.
+
+> [!tip] Mnemonic: "Dict Keys Must Be Carved in Stone, Never Written in Pencil"
+> Strings (`"name"`), integers (`2026`), and tuples (`(3, 7)`) are carved in stone (immutable), whereas a list (`[3, 7]`) is written in erasable pencil—Python refuses to file a key that someone could mutate later (`TypeError`)!
+
+
+### Question 3 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+What does this code print?
+```python
+grades = {"Aisha": 88, "Omar": 92}
+a = grades.get("Aisha")
+b = grades.get("Sara")
+c = grades.get("Sara", 0)
+print(a, b, c)
+```
+
+- `88 0 0`
+- `88 None None`
+- `88 None 0` ✅
+- Line 3 raises a `KeyError`
+
+![](../../00-Attachments/Pasted%20image%2020261204013432.png)
+
+> [!info] Rule
+> **`dict.get(key, default=None)`** safely looks up a key without ever raising a `KeyError`:
+> - **`grades.get("Aisha")`** finds `"Aisha"` and returns `88` (`a = 88`).
+> - **`grades.get("Sara")`** does not find `"Sara"` and returns the built-in default **`None`** (`b = None`).
+> - **`grades.get("Sara", 0)`** does not find `"Sara"` and returns the custom fallback **`0`** (`c = 0`).
+
+> [!example] Whiteboard / Trap Check
+> - **`88 0 0`** assumes `.get()` defaults to `0` when no fallback is given—its default is `None`, not `0`.
+> - **`88 None None`** ignores the explicit `0` fallback passed as the second argument on line 4.
+> - **Line 3 raises a `KeyError`** is the classic trap—square-bracket lookup `grades["Sara"]` raises `KeyError`, whereas `.get("Sara")` was specifically designed to avoid crashing and return `None` instead.
+
+> [!tip] Mnemonic: "`[ ]` Demands the Key at Gunpoint (`KeyError`); `.get()` Politely Hands Back `None` (or Your Backup)!"
+> Square brackets `grades["Sara"]` crash if the key is missing, while `.get("Sara")` gently returns `None`—unless you hand it a safety net like `.get("Sara", 0)`!
+
+
+### Question 4 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+A program checks, many times, whether a visitor's ID is in a collection of banned IDs. Each ID is stored once and the order does not matter. Which container fits best?
+
+- A dictionary
+- A list
+- A tuple
+- A set ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204013641.png)
+
+> [!info] Rule
+> A **`set`** is built specifically for **unique items** (automatic deduplication), **unordered** collections, and **instant $O(1)$ hash-based membership checks** (`visitor_id in banned_ids`), making repeated lookups blazingly fast regardless of how large the collection grows.
+
+> [!example] Whiteboard / Trap Check
+> - **A dictionary** stores `key: value` pairs—here we only have standalone IDs with no mapped values attached to each ID.
+> - **A list** scans items one-by-one from start to finish ($O(n)$) on every `in` check, allows duplicates, and preserves order that we explicitly don't need.
+> - **A tuple** also scans linearly ($O(n)$) for membership checks, allows duplicates, and is designed for ordered fixed records rather than fast membership sets.
+
+> [!tip] Mnemonic: "A `set` Is a VIP Bouncer With a Hash-Clipboard"
+> Instead of reading a long paper scroll line-by-line (`list`/`tuple`), a `set` checks `id in banned_ids` in a single instant glance—with zero duplicate names and no concern for seating order!
+
+
+
