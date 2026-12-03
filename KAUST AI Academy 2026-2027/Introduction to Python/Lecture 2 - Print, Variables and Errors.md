@@ -53,5 +53,145 @@
 >   - `IndexError`: Sequence index out of range (`"hi"[5]`).
 >   - `ZeroDivisionError`: Dividing by zero (`10 / 0`).
 
+### Question 1 ([Assessment] Print, Variables and Errors)
+Running `report.py` shows this traceback. Which line of the traceback tells you *what* went wrong?
+
+- The line that repeats the code `print(...)`
+- The first line, which starts with `Traceback`
+- The line that names the file and the line number
+- The last line, which starts with `TypeError` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204010045.png)
+
+> [!info] Rule
+> A Python traceback prints in chronological call order (`most recent call last`), which means you should always read it **bottom-up**:
+> - **Last line (`TypeError: can only concatenate str (not "int") to str`):** Tells you **what** went wrong—the exact exception type and error description.
+> - **Middle lines (`File "report.py", line 2...` and `print(...)`):** Tell you **where** it happened—the file name, line number, and offending code snippet.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`The line that repeats the code print(...)`) shows the exact expression that crashed (`where`), not the error diagnosis (`what`).
+> - **Option 2** (`The first line, which starts with Traceback`) is just a standard header announcing that an unhandled exception occurred.
+> - **Option 3** (`The line that names the file and the line number`) locates the crash site (`report.py`, line 2), not the cause of the crash.
+
+> [!tip] Mnemonic: "Read a Traceback Like a Murder Mystery — Start at the Ending!"
+> The **last page (bottom line)** names the killer (`TypeError`) and the motive (`can only concatenate str...`), while the **middle lines** are just the crime-scene address (`File "report.py", line 2`)!
+
+
+### Question 2 ([Assessment] Print, Variables and Errors)
+Which expression turns `7.9` into the whole number `8`?
+
+- `str(7.9)`
+- `float(7.9)`
+- `round(7.9)` ✅
+- `int(7.9)`
+
+![](../../00-Attachments/Pasted%20image%2020261204010144.png)
+
+> [!info] Rule
+> - **`round(x)`** rounds a floating-point number to the **nearest whole integer**: `round(7.9)` $\to$ `8`.
+> - **`int(x)`** **truncates** (chops off everything after the decimal point toward zero) without rounding: `int(7.9)` $\to$ `7`.
+
+> [!example] Whiteboard / Trap Check
+> - **`str(7.9)`** converts the number into the text string `'7.9'`, not a whole number.
+> - **`float(7.9)`** keeps it as the floating-point decimal `7.9`.
+> - **`int(7.9)`** is the classic trap—it slices off `.9` and returns `7`, *not* `8`.
+
+> [!tip] Mnemonic: "`int()` Takes a Chainsaw to the Decimal; `round()` Uses a Scale"
+> `int(7.9)` blindly saws off `.9` leaving `7`, whereas `round(7.9)` weighs how close `7.9` is to `8` and tips it up to `8`!
+
+
+### Question 3 ([Assessment] Print, Variables and Errors)
+Given `course = "python fundamentals"`, which call returns `"Python Fundamentals"`?
+
+- `course.upper()`
+- `course.lower()`
+- `course.title()` ✅
+- `course.strip()`
+
+![](../../00-Attachments/Pasted%20image%2020261204010248.png)
+
+> [!info] Rule
+> **`.title()`** converts the **first character of every word** in a string to uppercase and all remaining letters to lowercase: `"python fundamentals".title()` $\to$ `"Python Fundamentals"`.
+
+> [!example] Whiteboard / Trap Check
+> - **`course.upper()`** shouts the entire string in ALL CAPS: `"PYTHON FUNDAMENTALS"`.
+> - **`course.lower()`** leaves every character lowercase: `"python fundamentals"`.
+> - **`course.strip()`** only trims whitespace (spaces, tabs, newlines) from the start and end—it doesn't touch capitalization at all.
+
+> [!tip] Mnemonic: "Book Cover `.title()` Capitalizes Every Word"
+> Like printing a book title on a cover, `.title()` puts a capital letter at the front of **every word** (`Python Fundamentals`), whereas `.upper()` yells the whole sentence!
+
+
+### Question 4 ([Assessment] Print, Variables and Errors)
+`int("42")` gives `42`, but `int("hello")` raises an error. Why?
+
+- The text `"hello"` is not a whole number ✅
+- The text must be stored in a variable first
+- Words can be converted only with `float()`
+- `int()` accepts only text written in single quotes
+
+![](../../00-Attachments/Pasted%20image%2020261204010441.png)
+
+> [!info] Rule
+> Type conversion with **`int()`** only works on a string when the characters inside represent a valid **whole number** (such as `"42"` or `"-7"`). Passing non-numeric text like `"hello"` raises a **`ValueError`** because Python cannot parse letters into an integer.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 2** (`The text must be stored in a variable first`) is false—`int("42")` works directly on a string literal without a variable, and `x = "hello"; int(x)` still fails with the exact same `ValueError`.
+> - **Option 3** (`Words can be converted only with float()`) is false—`float("hello")` also raises a `ValueError` because words aren't numbers.
+> - **Option 4** (`int() accepts only text written in single quotes`) is false—Python treats `'42'` and `"42"` identically.
+
+> [!tip] Mnemonic: "`int()` Unwraps Digits Inside Quotes, Not Letters"
+> Think of quotes around `"42"` as gift-wrapping paper around an actual integer—`int()` rips off the paper to reveal `42`, whereas unwrapping `"hello"` reveals letters instead of a number (`ValueError`)!
+
+### Question 5 ([Assessment] Print, Variables and Errors)
+Given `phone = "050-123-4567"`, which expression gives `"050 123 4567"`?
+
+- `phone.replace(" ", "-")`
+- `phone.replace("-", "")`
+- `phone.replace("-", " ")` ✅
+- `phone.strip()`
+
+![](../../00-Attachments/Pasted%20image%2020261204010535.png)
+
+> [!info] Rule
+> **`str.replace(old, new)`** scans the entire string and swaps **every** occurrence of the substring `old` with `new`, returning a brand-new string:
+> `"050-123-4567".replace("-", " ")` $\to$ `"050 123 4567"`.
+
+> [!example] Whiteboard / Trap Check
+> - **`phone.replace(" ", "-")`** has the arguments backwards—since there are no spaces in `"050-123-4567"`, it returns `"050-123-4567"` unchanged.
+> - **`phone.replace("-", "")`** replaces hyphens with an **empty string** (zero characters), squishing the digits together into `"0501234567"`.
+> - **`phone.strip()`** only trims whitespace from the outer edges of a string—it never removes characters inside the middle.
+
+> [!tip] Mnemonic: "`replace(target_to_evict, new_tenant)` — Out With the Old, In With the New!"
+> Read the arguments left-to-right like moving day: kick out `"-"` first, move `" "` in second (`""` leaves an empty lot `"0501234567"`, while `" "` leaves a breathing space `"050 123 4567"`)!
+
+
+### Question 6 ([Assessment] Print, Variables and Errors)
+What does this code print?
+```python
+word = "programming"
+print(word[-4:])
+```
+
+- `mming` ✅
+- `min`
+- `ming`
+- `ing`
+
+> [!info] Rule
+> Negative indexing counts backward from the end of the string starting at `-1` (the very last character). When a slice leaves the stop index blank (`word[-4:]`), Python starts at index `-4` and runs **all the way through the final character**, returning the **last 4 characters**:
+> - `word[-4]` = `'m'`
+> - `word[-3]` = `'i'`
+> - `word[-2]` = `'n'`
+> - `word[-1]` = `'g'`
+> - Result: `"mming"`
+
+> [!example] Whiteboard / Trap Check
+> - **`min`** (`word[-4:-1]`) stops *before* `-1`, chopping off the final `'g'`.
+> - **`ming`** is the spelling trap: `"programming"` has **double `m`** (`p-r-o-g-r-a-m-m-i-n-g`), so counting 4 characters back from `'g'` (`g` $\to$ `n` $\to$ `i` $\to$ `m`) lands on the **first** of the two `m`s!
+> - **`ing`** (`word[-3:]`) grabs only the last **3** characters instead of 4.
+
+> [!tip] Mnemonic: "`s[-N:]` = Last $N$ Letters, Including the Double `m`!"
+> Whenever the colon sits at the far right (`[-4:]`), Python grabs a **4-character tail** straight to the end—count backward 4 steps from `g` (`g, n, i, m`) to catch both `m`s in `progra**mming**`!
 
 
