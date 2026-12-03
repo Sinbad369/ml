@@ -277,3 +277,30 @@ print("C")
 > Normally `print()` hits **Enter (`\n`)** when it finishes; setting `end="!"` swaps the Enter key for an `!` key, leaving the cursor glued right after `!` on the same line for `C`!
 
 
+### Question 10 ([Assessment] Print, Variables and Errors)
+Running this program shows the traceback below. What does the traceback tell you?
+```python
+Name = "Aisha"
+age = 20
+print(name, age)
+```
+
+- Line 2 needs quotation marks around the `20`
+- Line 3 cannot print a string and an int together
+- Line 3 uses `name`, but only `Name` was created ✅
+- Line 1 is wrong, because names cannot start with a capital
+
+![](../../00-Attachments/Pasted%20image%2020261204011814.png)
+
+> [!info] Rule
+> Python variable names are **strictly case-sensitive** (`Name` and `name` are two completely separate identifiers). Reading the bottom line of the traceback (`NameError: name 'name' is not defined. Did you mean: 'Name'?`) shows that line 3 tried to look up lowercase `name`, which was never assigned—only capitalized `Name` exists.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`Line 2 needs quotation marks around the 20`) is false—`20` is a valid integer (`int`) without quotes, and line 2 ran without any error.
+> - **Option 2** (`Line 3 cannot print a string and an int together`) confuses `print(a, b)` with `+` string concatenation—comma-separated arguments inside `print()` happily accept mixed types (`str` and `int`).
+> - **Option 4** (`Line 1 is wrong, because names cannot start with a capital`) is false—capital letters are completely legal in variable names (though lowercase `snake_case` is the style convention).
+
+> [!tip] Mnemonic: "Python Labels Have Case-Sensitive Locks — `Name` $\neq$ `name`"
+> Think of variable names like password-protected lockers: storing `"Aisha"` inside locker `Name` (capital `N`) leaves locker `name` (lowercase `n`) completely empty, triggering a `NameError` when line 3 tries to open it!
+
+
