@@ -166,6 +166,7 @@ Given `phone = "050-123-4567"`, which expression gives `"050 123 4567"`?
 > Read the arguments left-to-right like moving day: kick out `"-"` first, move `" "` in second (`""` leaves an empty lot `"0501234567"`, while `" "` leaves a breathing space `"050 123 4567"`)!
 
 
+
 ### Question 6 ([Assessment] Print, Variables and Errors)
 What does this code print?
 ```python
@@ -173,10 +174,12 @@ word = "programming"
 print(word[-4:])
 ```
 
-- `mming` ✅
+- `mming`
 - `min`
-- `ming`
+- `ming` ✅
 - `ing`
+
+![](../../00-Attachments/Pasted%20image%2020261204011009.png)
 
 > [!info] Rule
 > Negative indexing counts backward from the end of the string starting at `-1` (the very last character). When a slice leaves the stop index blank (`word[-4:]`), Python starts at index `-4` and runs **all the way through the final character**, returning the **last 4 characters**:
@@ -184,14 +187,93 @@ print(word[-4:])
 > - `word[-3]` = `'i'`
 > - `word[-2]` = `'n'`
 > - `word[-1]` = `'g'`
-> - Result: `"mming"`
+> - Result: `"ming"` (4 characters total)
 
 > [!example] Whiteboard / Trap Check
+> - **`mming`** (`word[-5:]`) grabs the last **5** characters (both `m`s) instead of 4.
 > - **`min`** (`word[-4:-1]`) stops *before* `-1`, chopping off the final `'g'`.
-> - **`ming`** is the spelling trap: `"programming"` has **double `m`** (`p-r-o-g-r-a-m-m-i-n-g`), so counting 4 characters back from `'g'` (`g` $\to$ `n` $\to$ `i` $\to$ `m`) lands on the **first** of the two `m`s!
 > - **`ing`** (`word[-3:]`) grabs only the last **3** characters instead of 4.
 
-> [!tip] Mnemonic: "`s[-N:]` = Last $N$ Letters, Including the Double `m`!"
-> Whenever the colon sits at the far right (`[-4:]`), Python grabs a **4-character tail** straight to the end—count backward 4 steps from `g` (`g, n, i, m`) to catch both `m`s in `progra**mming**`!
+> [!tip] Mnemonic: "`s[-N:]` = Exact Last $N$ Characters"
+> An open-ended negative slice `[-4:]` simply slices off a **4-character tail** straight through the end of the string—count 4 letters back from the end of `"programming"` (`m-i-n-g`) to get `"ming"`!
+
+
+### Question 7 ([Assessment] Print, Variables and Errors)
+Given `age = 20`, which line prints `Next year: 21`?
+
+- `print(f"Next year: {age} + 1")`
+- `print(f"Next year: {age + 1}")` ✅
+- `print("Next year: {age + 1}")`
+- `print(f"Next year: age + 1")`
+
+![](../../00-Attachments/Pasted%20image%2020261204011210.png)
+
+> [!info] Rule
+> An **f-string** (`f"..."`) evaluates any valid Python expression placed **inside curly braces `{...}`** at runtime and inserts the computed result directly into the string:
+> `age = 20` $\implies$ `f"Next year: {age + 1}"` evaluates `20 + 1` inside `{}` and produces `"Next year: 21"`.
+
+> [!example] Whiteboard / Trap Check
+> - **`print(f"Next year: {age} + 1")`** only evaluates `{age}` (`20`) and treats `+ 1` outside the braces as literal plain text, printing `Next year: 20 + 1`.
+> - **`print("Next year: {age + 1}")`** is missing the leading `f` prefix, so Python treats `{age + 1}` as literal text and prints `Next year: {age + 1}`.
+> - **`print(f"Next year: age + 1")`** has no curly braces `{}` around `age + 1`, so Python prints `Next year: age + 1` literally.
+
+> [!tip] Mnemonic: "`f` Turns On the Live-Wire; `{ }` Is the Outlet!"
+> Without `f` in front, the string has no power; without `{ }` wrapping the whole math expression (`{age + 1}`), anything left outside stays dead plain text!
+
+
+### Question 8 ([Assessment] Print, Variables and Errors)
+What does this code print? (Each `print` gives one line of output.)
+```python
+name = "Aisha"
+print("Hi", name, "!")
+print(f"Hi {name}!")
+```
+
+- Line 1: `Hi Aisha !` Line 2: `Hi Aisha!` ✅
+- Line 1: `HiAisha!` Line 2: `Hi Aisha!`
+- Line 1: `Hi Aisha !` Line 2: `Hi Aisha !`
+- Line 1: `Hi Aisha!` Line 2: `Hi Aisha!`
+
+![](../../00-Attachments/Pasted%20image%2020261204011342.png)
+
+> [!info] Rule
+> - **Comma-separated `print()` arguments (`print(a, b, c)`):** Automatically insert the default separator `sep=' '` (one space) **between every comma-separated item**:
+>   `print("Hi", "Aisha", "!")` $\to$ `Hi` + `' '` + `Aisha` + `' '` + `!` = `Hi Aisha !`
+> - **f-strings (`f"Hi {name}!"`):** Only include the exact spaces you explicitly type inside the quotes—since there is no space between `{name}` and `!`, it prints `Hi Aisha!`.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 2** (`Line 1: HiAisha!`) forgets that `print()` separates comma arguments with `' '` by default (you would only get `HiAisha!` if you passed `sep=""`).
+> - **Option 3** (`Line 2: Hi Aisha !`) falsely adds a space before `!` in the f-string even though `{name}!` has none.
+> - **Option 4** (`Line 1: Hi Aisha!`) misses the automatic space `print()` injects between `name` and `"!"`.
+
+> [!tip] Mnemonic: "Commas Drop Spacebars; f-Strings Print Exactly What You Type"
+> Every `,` inside `print(...)` stamps a default `' '` space onto the page (even right before `"!"`), whereas `f"..."` is a WYSIWYG stencil—no typed space means no printed space!
+
+
+### Question 9 ([Assessment] Print, Variables and Errors)
+What does this code print?
+```python
+print("A", "B", sep="-", end="!")
+print("C")
+```
+
+- `A-B!` on one line and `C` on the next line
+- `A-B-!C` on one line
+- `A-B!C` on one line ✅
+- `A-B-C!` on one line
+
+![](../../00-Attachments/Pasted%20image%2020261204011546.png)
+
+> [!info] Rule
+> - **`sep="-"`** places `"-"` **between** the arguments (`"A"` and `"B"`), producing `A-B`.
+> - **`end="!"`** replaces Python's default newline (`\n`) at the very end of the first `print()` with `"!"`—because there is **no newline**, the next `print("C")` continues immediately on the **exact same line**: `A-B!C`.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`A-B!` on one line and `C` on the next line) is the classic trap—setting `end="!"` **overrides** the default `end="\n"`, so Python does *not* jump to a new line before printing `"C"`.
+> - **Option 2** (`A-B-!C` on one line) wrongly treats `end="!"` as another positional argument instead of a keyword option, putting a second `"-"` before `"!"`.
+> - **Option 4** (`A-B-C!` on one line) merges both `print()` calls as if `"C"` were passed inside the first `print("A", "B", "C", sep="-", end="!")`.
+
+> [!tip] Mnemonic: "`end` Replaces the Enter Key!"
+> Normally `print()` hits **Enter (`\n`)** when it finishes; setting `end="!"` swaps the Enter key for an `!` key, leaving the cursor glued right after `!` on the same line for `C`!
 
 
