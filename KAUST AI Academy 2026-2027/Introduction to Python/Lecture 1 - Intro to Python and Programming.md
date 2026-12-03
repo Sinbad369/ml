@@ -122,5 +122,122 @@ Which statement about running cells in a notebook is correct?
 > Switch from Option 1 to the **2nd option** (`Cells can run one by one in any order, so the run order matters`)!
 
 
+### Question 4 ([Assessment] Intro to Python & Programming)
+Python only understands an instruction that follows its exact structure. Which line correctly tells Python to add 5 and 5 and display the result?
+
+- `print(5 + 5`
+- `print 5 + 5`
+- `print(5 + 5)` ✅
+- `Print(5 + 5)`
+
+![](../../00-Attachments/Pasted%20image%2020261203233830.png)
+
+> [!info] Rule
+> In Python 3, `print()` is a **built-in function** that strictly follows three syntax rules:
+> 1. **All lowercase:** Python is **case-sensitive**, so the function name must be `print` (not `Print`).
+> 2. **Balanced parentheses:** Arguments passed to a function must be enclosed inside matching opening `(` and closing `)` parentheses.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`print(5 + 5`) raises a `SyntaxError` because the closing parenthesis `)` is missing.
+> - **Option 2** (`print 5 + 5`) raises a `SyntaxError` because Python 3 requires parentheses around `print()` arguments (that syntax only worked in legacy Python 2).
+> - **Option 4** (`Print(5 + 5)`) raises a `NameError` because Python is case-sensitive and `Print` with a capital `P` is not defined.
+
+> [!tip] Mnemonic: "Lowercase `print` + Matching `( )`!"
+> Every function call in Python needs **exact lowercase spelling** and **both parentheses closed**!
+
+
+### Question 5 ([Assessment] Intro to Python & Programming)
+When you run a code cell in Google Colab, where does the code actually run?
+
+- On a cloud runtime, which sends the output back to your browser ✅
+- Inside Google Drive, where the notebook file is stored
+- Inside your web browser, using your laptop's own processor
+- In a terminal on your own laptop, as if it were a `.py` script
+
+![](../../00-Attachments/Pasted%20image%2020261203234036.png)
+
+> [!info] Rule
+> When you run a cell in Google Colab, it follows a three-step cloud loop:
+> 1. Your **browser** sends the code to a **cloud runtime** (a temporary virtual machine on Google's servers).
+> 2. The **cloud runtime** executes the Python code.
+> 3. The **output** is sent back and displayed right underneath the cell in your browser.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 2** (`Inside Google Drive, where the notebook file is stored`) confuses **Storage** (Google Drive, where the `.ipynb` file sits) with **Compute/Memory** (the temporary cloud runtime VM that actually executes the code).
+> - **Option 3** (`Inside your web browser, using your laptop's own processor`) is false—your browser is just the display interface; Google's cloud hardware (CPU/GPU/TPU) runs the code.
+> - **Option 4** (`In a terminal on your own laptop...`) describes local `.py` execution, whereas Colab runs on Google's cloud machines with zero local setup.
+
+> [!tip] Mnemonic: "Browser Sends $\to$ Cloud Runtime Runs $\to$ Output Returns!"
+> Switch from Option 2 (Google Drive = storage) to the **1st option** (`On a cloud runtime, which sends the output back to your browser`)!
+
+
+### Question 6 ([Assessment] Intro to Python & Programming)
+In the chef analogy, storage is the pantry or the kitchen shelves. Which property of storage does this capture?
+
+- It holds only the data that is being processed right now
+- It keeps files and programs for the long term ✅
+- It is the finished result that a program produces
+- It carries out the instructions of the program one by one
+
+![](../../00-Attachments/Pasted%20image%2020261203234307.png)
+
+> [!info] Rule
+> In the computer-as-a-kitchen analogy, each hardware/software role maps to a distinct part of cooking:
+> - **Storage (SSD/HDD):** The **pantry or recipe bookshelf**—keeps files, datasets, and programs safely stored **for the long term** (and survives a power-off).
+> - **Memory / RAM:** The **kitchen counter**—holds temporary ingredients/data actively being used right now (cleared when the session/power ends).
+> - **CPU:** The **chef**—executes instructions step by step.
+> - **Output:** The **finished meal / receipt**—the final result produced by the program.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`It holds only the data that is being processed right now`) describes **Memory / RAM** (the kitchen counter), not Storage.
+> - **Option 3** (`It is the finished result that a program produces`) describes **Output** (the finished meal/receipt).
+> - **Option 4** (`It carries out the instructions of the program one by one`) describes the **CPU** (the chef).
+
+> [!tip] Mnemonic: "Counter Clears Tonight, Pantry Stays for Months"
+> When the kitchen closes (power off), anything left on the **counter (RAM)** gets tossed, while canned goods on the **pantry shelves (Storage)** sit untouched until next week!
+
+
+### Question 7 ([Assessment] Intro to Python & Programming)
+Yesterday a Colab notebook read a CSV file that you had uploaded to the runtime (not to Google Drive) and displayed a table. Today you reopen the notebook: the table is still visible, but running the cell again gives an error saying the file cannot be found. Why?
+
+- A cell's output can be shown only once, after which the file is locked
+- The output was saved in the notebook; the file ended with the old runtime ✅
+- The CSV file was turned into byte code, so it cannot be read again
+- Google Drive deletes every uploaded CSV file after one day
+
+![](../../00-Attachments/Pasted%20image%2020261203234436.png)
+
+> [!info] Rule
+> In Google Colab, the **`.ipynb` notebook file** (stored in Google Drive) saves your **code cells, Markdown text, and previously rendered outputs** (like that displayed table). However, any file uploaded directly to the **Colab runtime** lives only on that temporary cloud virtual machine—once the runtime disconnects or times out overnight, the runtime's local disk and memory are completely wiped.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`A cell's output can be shown only once...`) is false—cells can be rerun endlessly as long as the input file still exists on disk.
+> - **Option 3** (`The CSV file was turned into byte code...`) confuses data files (`.csv`) with Python source code (`.py`), which is what Python compiles into `.pyc` byte code.
+> - **Option 4** (`Google Drive deletes every uploaded CSV file after one day`) is false—files saved to Google Drive are persistent storage; the CSV vanished precisely because it was uploaded to the temporary **runtime**, *not* Google Drive.
+
+> [!tip] Mnemonic: "A Receipt Survives in Your Wallet After the Food Truck Drives Away"
+> Your `.ipynb` notebook keeps the printed receipt (the saved output table), while the ingredients inside the temporary food truck (the runtime's uploaded CSV) vanish the moment the truck clocks out!
+
+
+### Question 8 ([Assessment] Intro to Python & Programming)
+Why does the course start with Google Colab instead of installing tools on your own computer?
+
+- Python code can only be run inside Google Colab notebooks
+- Colab is the best tool for large projects with many files
+- It removes setup barriers, so you can start on Python at once ✅
+- Code in Colab always runs faster than code anywhere else
+
+![](../../00-Attachments/Pasted%20image%2020261203234627.png)
+
+> [!info] Rule
+> **Google Colab** runs directly in your web browser on Google's cloud servers with **zero local Python installation or environment configuration**. Starting in Colab eliminates setup headaches so beginners can focus immediately on writing and learning Python, before later moving to local `.py` scripts and full IDEs like **VS Code** for larger, multi-file projects.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`Python code can only be run inside Google Colab notebooks`) is false—Python runs locally via terminals, `.py` scripts, and IDEs like VS Code as well as in cloud notebooks.
+> - **Option 2** (`Colab is the best tool for large projects with many files`) gets the roadmap backwards: notebooks are built for learning, exploration, and experiments, whereas local `.py` scripts and **VS Code** are better suited for large, multi-file projects.
+> - **Option 4** (`Code in Colab always runs faster than code anywhere else`) is false—cloud network round-trips and shared free-tier runtimes aren't universally faster than a strong local machine.
+
+> [!tip] Mnemonic: "Test-Drive on Google's Track Before Buying a Garage"
+> Colab gives you a pre-fueled car in your browser so you learn to drive Python on day one—you only build your own local workshop (VS Code + `.py` files) once you're ready for heavy multi-file projects!
 
 
