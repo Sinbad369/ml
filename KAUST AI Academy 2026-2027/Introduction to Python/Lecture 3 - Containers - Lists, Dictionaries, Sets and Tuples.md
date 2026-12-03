@@ -265,3 +265,58 @@ Which statement correctly compares `grades.pop("Omar")` and `del grades["Omar"]`
 > [!tip] Mnemonic: "`pop` Pops the Prize Into Your Hand; `del` Drops It Straight Into the Shredder!"
 > Think of a toaster (`grades.pop("Omar")`): it ejects the key out of the dictionary and **pops the value (`92`) right into your hand**, whereas `del grades["Omar"]` shreds it on the spot with nothing returned!
 
+
+
+### Question 9 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+What does this code print?
+```python
+nums = [10, 20, 30, 40, 50, 60]
+print(nums[0:5:2])
+```
+
+- `[20, 40]`
+- `[10, 20, 30, 40, 50]`
+- `[10, 30, 50]` ✅
+- `[10, 30]`
+
+![](../../00-Attachments/Pasted%20image%2020261204014822.png)
+
+> [!info] Rule
+> Extended slicing **`list[start:stop:step]`** starts at index `start` (`0`), stops **before** index `stop` (`5`), and jumps forward by `step` (`2`) each time:
+> - Index `0`: `10`
+> - Index `2` (`0 + 2`): `30`
+> - Index `4` (`2 + 2`): `50`
+> - Next index `6` is $\ge 5$, so it stops $\to$ **`[10, 30, 50]`**.
+
+> [!example] Whiteboard / Trap Check
+> - **`[20, 40]`** (`nums[1:5:2]`) starts at index `1` instead of index `0`.
+> - **`[10, 20, 30, 40, 50]`** (`nums[0:5]`) ignores the `:2` step and grabs every element before index `5`.
+> - **`[10, 30]`** (`nums[0:4:2]`) treats `stop=5` as inclusive-or-off-by-one, forgetting that index `4` (`50`) is strictly less than `5` (`4 < 5`) so it **is** included.
+
+> [!tip] Mnemonic: "`[start:stop:step]` = Hop Every `step` Tiles Until You Hit the `stop` Wall!"
+> Stand on tile `0` (`10`), leap 2 tiles at a time (`0` $\to$ `2` $\to$ `4`), and freeze right before hitting the wall at tile `5` (`60`)—landing on `[10, 30, 50]`!
+
+
+### Question 10 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+Which statement about `mixed = [7, 2.5, "hi", True, None]` is correct?
+
+- It is valid, but `None` is not stored, so it has 4 items
+- It raises a `TypeError`, because all items in a list must share one type
+- It is valid, but Python turns every item into a string
+- It is a valid list of 5 items; lists can mix value types ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204014937.png)
+
+> [!info] Rule
+> Python **`list`** objects are **heterogeneous**, meaning a single list can hold elements of any mix of data types (`int`, `float`, `str`, `bool`, `NoneType`, other lists, etc.) without converting them—and **`None` is a real object (`NoneType`)**, so `len(mixed)` is **`5`**.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`It is valid, but None is not stored, so it has 4 items`) is the trap—`None` is a concrete value representing "no value," not an empty slot that vanishes, so `mixed[4]` is `None` and `len(mixed)` is `5`.
+> - **Option 2** (`It raises a TypeError, because all items in a list must share one type`) describes typed arrays in languages like C/Java, not Python lists.
+> - **Option 3** (`It is valid, but Python turns every item into a string`) is false—`7` stays an `int`, `2.5` stays a `float`, `True` stays a `bool`, and `None` stays `NoneType`.
+
+> [!tip] Mnemonic: "A Python List Is a Bento Box, Not a Uniform Carton — Even `None` Gets Its Own Compartment!"
+> Unlike an egg carton that only holds identical eggs, a Python `list` holds sushi (`7`), rice (`2.5`), wasabi (`"hi"`), soy sauce (`True`), and an intentionally empty sauce dish (`None`)—5 distinct compartments, 5 items!
+
+
+
