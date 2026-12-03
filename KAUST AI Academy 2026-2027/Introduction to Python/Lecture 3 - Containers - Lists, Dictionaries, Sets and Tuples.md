@@ -160,4 +160,108 @@ A program checks, many times, whether a visitor's ID is in a collection of banne
 > Instead of reading a long paper scroll line-by-line (`list`/`tuple`), a `set` checks `id in banned_ids` in a single instant glance—with zero duplicate names and no concern for seating order!
 
 
+### Question 5 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+What does this code print?
+```python
+nums = [5, 3, 5, 9]
+print(nums.index(5), nums.count(5), nums.count(7))
+```
+
+- `2 2 0`
+- `0 1 0`
+- `0 2 0` ✅
+- `1 2 0`
+
+![](../../00-Attachments/Pasted%20image%2020261204013929.png)
+
+> [!info] Rule
+> - **`list.index(x)`** returns the **0-based index of the FIRST matching occurrence** of `x` scanning left-to-right: the first `5` sits at index **`0`**.
+> - **`list.count(x)`** returns the **total number of times** `x` appears anywhere in the list (`nums.count(5)` $\to$ **`2`**), and cleanly returns **`0`** if the value is absent (`nums.count(7)` $\to$ **`0`**).
+
+> [!example] Whiteboard / Trap Check
+> - **`2 2 0`** returns index `2` (the *second* `5`) instead of stopping at the first `5` at index `0`.
+> - **`0 1 0`** undercounts `5` as `1` instead of `2`.
+> - **`1 2 0`** uses 1-based counting (`1`) instead of Python's 0-based indexing (`0`).
+
+> [!tip] Mnemonic: "`.index()` Stops at the First Door; `.count()` Tally-Checks Every Room!"
+> `.index(5)` rings the doorbell of the **first** `5` it sees (`0`) and stops, while `.count()` walks the whole hallway tallying every match (`2` for `5`, `0` for `7`)!
+
+
+### Question 6 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+What does this code print?
+```python
+a, b = 1, 2
+a = b
+b = a
+print(a, b)
+a, b = 1, 2
+a, b = b, a
+print(a, b)
+```
+
+- `2 2, then 2 1` ✅
+- `1 2, then 2 1`
+- `2 1, then 2 1`
+- `2 2, then 2 2`
+
+![](../../00-Attachments/Pasted%20image%2020261204014130.png)
+
+> [!info] Rule
+> - **Sequential assignment (`a = b` then `b = a`):** Line 2 overwrites `a` with `b`'s value (`2`), destroying the original `1` before line 3 runs—so line 3 sets `b` equal to `a` (`2`), printing `2 2`.
+> - **Tuple packing & unpacking (`a, b = b, a`):** Python evaluates the **entire right-hand side tuple `(b, a)` $\to$ `(2, 1)` first** before unpacking into `a` and `b` simultaneously—cleanly swapping them to print `2 1`.
+
+> [!example] Whiteboard / Trap Check
+> - **`1 2, then 2 1`** assumes `a = b` and `b = a` cancel each other out—they don't, because `a = b` erases `1` immediately.
+> - **`2 1, then 2 1`** assumes two sequential assignments swap variables without a temporary variable—that fails in every programming language.
+> - **`2 2, then 2 2`** ignores how Python's right-to-left tuple evaluation (`a, b = b, a`) snapshots both values before overwriting either variable.
+
+> [!tip] Mnemonic: "Sequential Overwrites Spill the First Cup; Tuple Unpacking Swaps Both Hands at Once!"
+> Pouring cup `b` into cup `a` (`a = b`) dumps `1` onto the floor so `b = a` just pours `2` back into `b` (`2 2`), whereas `a, b = b, a` grabs both cups in a tuple `(2, 1)` mid-air and sets them down swapped (`2 1`)!
+
+
+### Question 7 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+Which statement about the list methods `append` and `insert` is correct?
+
+- They change the list in place and return the updated list
+- `append` changes it in place; `insert` returns a new list
+- They change the list in place and return `None` ✅
+- They return a new list and leave the original unchanged
+
+![](../../00-Attachments/Pasted%20image%2020261204014317.png)
+
+> [!info] Rule
+> In Python, mutating list methods—including **`append()`**, **`insert()`**, **`extend()`**, **`remove()`**, **`sort()`**, and **`reverse()`**—modify the original list **in place** and always return **`None`** (never the updated list).
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`They change the list in place and return the updated list`) is the classic trap—writing `nums = nums.append(5)` wipes out `nums` and sets it to `None`!
+> - **Option 2** (`append changes it in place; insert returns a new list`) is false—both `append` and `insert` mutate the list directly and return `None`.
+> - **Option 4** (`They return a new list and leave the original unchanged`) describes string methods (since strings are immutable) or `sorted(nums)`, not mutating list methods.
+
+> [!tip] Mnemonic: "Mutating List Methods Are Silent Workers — They Fix the Box and Hand Back `None`"
+> Just like `.sort()` from Question 1, `.append()` and `.insert()` remodel the list right where it sits and return `None` so you never accidentally mistake a mutation for a copy!
+
+
+
+### Question 8 ([Assessment] Containers: Lists, Dictionaries, Sets & Tuples)
+Which statement correctly compares `grades.pop("Omar")` and `del grades["Omar"]`?
+
+- `pop` removes only the value and keeps the key `"Omar"`
+- Both remove the key `"Omar"`; only `del` returns its value
+- Both remove the key `"Omar"`; only `pop` returns its value ✅
+- `del` deletes the whole dictionary, not just one key
+
+![](../../00-Attachments/Pasted%20image%2020261204014627.png)
+
+> [!info] Rule
+> Both **`grades.pop("Omar")`** and **`del grades["Omar"]`** delete the `"Omar"` key-value entry from the dictionary, with one key difference:
+> - **`grades.pop("Omar")`** is a **method expression** that removes the entry **and returns its associated value** (e.g., `92`) so you can store or use it.
+> - **`del grades["Omar"]`** is a **statement** (not a function/expression) that silently deletes the entry and **returns nothing** (trying `x = del grades["Omar"]` is a `SyntaxError`).
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1** (`pop removes only the value and keeps the key "Omar"`) is false—a dictionary key cannot exist without a value, so `.pop("Omar")` removes the entire `"Omar"` key-value pair.
+> - **Option 2** (`Both remove the key "Omar"; only del returns its value`) reverses the two—`del` is a statement with no return value, whereas `.pop()` returns the removed value.
+> - **Option 4** (`del deletes the whole dictionary, not just one key`) confuses `del grades` (which deletes the variable name `grades`) with `del grades["Omar"]` (which deletes only the `"Omar"` key inside `grades`).
+
+> [!tip] Mnemonic: "`pop` Pops the Prize Into Your Hand; `del` Drops It Straight Into the Shredder!"
+> Think of a toaster (`grades.pop("Omar")`): it ejects the key out of the dictionary and **pops the value (`92`) right into your hand**, whereas `del grades["Omar"]` shreds it on the spot with nothing returned!
 
