@@ -207,4 +207,114 @@ Using the broadcasting rule (line the shapes up from the right; each pair of siz
 > [!tip] Mnemonic: "Flush Right First — A 1-D `(n,)` Always Matches the Number of Columns `(rows, n)`!"
 > Flush `(4,)` to the right under `(3, 4)` so `4` lines up under `4`—giving `(3, 4)` and `(1, 4)`!
 
+### Question 7 ([Assessment] NumPy and Vectorized Computing)
+What does this print?
+```python
+import numpy as np
+a = np.array([1, 2, 3])
+a[0] = 3.9
+print(a)
+```
+
+- `[3 2 3]` ✅
+- `[3.9 2. 3. ]`
+- A `TypeError` is raised
+- `[4 2 3]`
+
+![](../../00-Attachments/Pasted%20image%2020261205012215.png)
+
+> [!info] Rule
+> **An existing NumPy array's `dtype` is fixed at creation—assigning a `float` into an `int` array silently truncates toward zero (drops the decimal part without rounding or raising an error):**
+> - `a = np.array([1, 2, 3])` creates an integer array (`dtype=int64`).
+> - `a[0] = 3.9` casts `3.9` via `int(3.9)` $\to$ **`3`** (never rounds to `4`, never promotes `a` to `float64`, and never raises a `TypeError`).
+
+> [!example] Step-by-Step Trace & Distractor Traps
+> - **Step 1:** `a = np.array([1, 2, 3])` $\to$ `array([1, 2, 3])` with `dtype=int64`.
+> - **Step 2:** `a[0] = 3.9` $\to$ `3.9` is truncated to `3` to fit `int64` $\to$ `array([3, 2, 3])`.
+> - **Step 3:** `print(a)` outputs **`[3 2 3]`**.
+> - **Distractor Traps:**
+>   - **`[3.9 2. 3. ]` (Option 2):** Creating a new array with a float (`np.array([3.9, 2, 3])`) upcasts the whole array to `float64`, whereas mutating an element in place (`a[0] = 3.9`) forces the new value into `a`'s existing `int64` `dtype`.
+>   - **`A TypeError is raised` (Option 3 — your selected option):** NumPy silently casts numeric types on assignment rather than raising `TypeError` (one of the classic silent bugs from Lecture 8!).
+>   - **`[4 2 3]` (Option 4):** Python/NumPy integer conversion truncates (`int(3.9) == 3`), it does not round.
+
+> [!tip] Mnemonic: "An Existing `int` Array Chops Off Decimals — It Never Rounds and Never Complains!"
+> `a` was born `int64`, so `a[0] = 3.9` silently chops off `.9` into **`3`**, printing **`[3 2 3]`**!
+
+
+### Question 8 ([Assessment] NumPy and Vectorized Computing)
+What does this print?
+```python
+import numpy as np
+avg = np.array([95, 85, 55])
+conds = [avg >= 60, avg >= 80, avg >= 90]
+grades = np.select(conds, ["D", "B", "A"], default="F")
+print(grades)
+```
+
+- `['A' 'B' 'F']`
+- `['D' 'B' 'F']`
+- `['D' 'D' 'F']` ✅
+- `['A' 'B' 'D']`
+
+![](../../00-Attachments/Pasted%20image%2020261205012704.png)
+
+> [!info] Rule
+> **`np.select(condlist, choicelist, default)` stops at the FIRST `True` condition in `condlist`—it does NOT pick the "most specific" or last matching condition!** Because `avg >= 60` is listed first in `conds`, any score $\ge 60$ (including `95` and `85`) immediately matches condition 0 (`"D"`) and never reaches `avg >= 80` or `avg >= 90`.
+
+> [!example] Element-by-Element Condition Trace & Distractor Traps
+> - **Conditions & Choices:**
+>   - `conds[0]`: `avg >= 60` $\to$ `[True, True, False]` $\to$ `"D"`
+>   - `conds[1]`: `avg >= 80` $\to$ `[True, True, False]` $\to$ `"B"`
+>   - `conds[2]`: `avg >= 90` $\to$ `[True, False, False]` $\to$ `"A"`
+> - **Result per element (`avg = [95, 85, 55]`):**
+>   - `95`: `conds[0]` (`95 >= 60`) is already `True` $\to$ picks **`'D'`**!
+>   - `85`: `conds[0]` (`85 >= 60`) is already `True` $\to$ picks **`'D'`**!
+>   - `55`: All conditions `False` $\to$ falls back to `default=` **`'F'`**!
+>   - Final output: **`['D' 'D' 'F']`**.
+> - **Distractor Trap (`['A' 'B' 'F']` — your selected option):** Would only print if `conds` were ordered from strictest to loosest (`[avg >= 90, avg >= 80, avg >= 60]` with `["A", "B", "D"]`).
+
+> [!tip] Mnemonic: "`np.select` Works Like `if / elif / else` — First `True` Wins!"
+> Always put your **strictest** threshold (`>= 90`) first in `np.select`—putting `>= 60` first makes `95` and `85` match `"D"` immediately, printing **`['D' 'D' 'F']`**!
+
+
+### Question 9 ([Assessment] NumPy and Vectorized Computing)
+What does this print?
+```python
+import numpy as np
+L = [0, 1, 2, 3, 4]
+part = L[0:2]
+part[0] = 99
+a = np.arange(5)
+p = a[0:2]
+p[0] = 99
+print(L[0], a[0])
+```
+
+- `99 99`
+- `0 0`
+- `99 0`
+- `0 99` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261205013119.png)
+
+> [!info] Rule
+> **Slicing a Python `list` creates a shallow COPY, whereas basic slicing of a NumPy `ndarray` returns a VIEW sharing the exact same memory buffer:**
+> - `part = L[0:2]` allocates a brand-new list `[0, 1]`—changing `part[0] = 99` leaves `L[0]` untouched at **`0`**.
+> - `p = a[0:2]` creates a zero-copy view pointing directly into `a`'s underlying memory—changing `p[0] = 99` mutates `a[0]` in place to **`99`**.
+
+> [!example] Step-by-Step Memory Trace & Distractor Traps
+> - **Python `list` (`L`):**
+>   1. `L = [0, 1, 2, 3, 4]`
+>   2. `part = L[0:2]` $\to$ `part` is a separate list `[0, 1]`.
+>   3. `part[0] = 99` $\to$ `part` becomes `[99, 1]`, while `L` remains `[0, 1, 2, 3, 4]` $\to$ **`L[0]` is `0`**.
+> - **NumPy `ndarray` (`a`):**
+>   1. `a = np.arange(5)` $\to$ `array([0, 1, 2, 3, 4])`.
+>   2. `p = a[0:2]` $\to$ `p` is a **view** sharing `a`'s memory buffer.
+>   3. `p[0] = 99` $\to$ mutates `a` in place to `array([99, 1, 2, 3, 4])` $\to$ **`a[0]` is `99`**.
+> - **Final output:** **`0 99`**.
+> - **Distractor Trap (`0 0` — your selected option):** Assumes NumPy slices copy data like Python lists; NumPy avoids copying on slices for speed and memory efficiency (use `a[0:2].copy()` if you want an independent copy).
+
+> [!tip] Mnemonic: "`list` Slice = Photocopy (`0`); NumPy Slice = Window (`99`)!"
+> `L` stays safe at **`0`**, while `a` gets overwritten through the view to **`99`**, printing **`0 99`**!
+
 
