@@ -307,4 +307,71 @@ A built-in function such as `round()` can be used as a “black box”. What doe
 > You don't need to open the hood to drive a car—just know what goes in (parameters), what it does, and what comes back (`return`)!
 
 
+### Question 9 ([Assessment] Functions)
+What does this code print?
+```python
+def average(a, b, c):
+    return (a + b + c) / 3
+print(round(average(88, 92, 79), 1))
+```
+
+- `86.3` ✅
+- `86`
+- `259`
+- `86.33`
+
+![](../../00-Attachments/Pasted%20image%2020261204222601.png)
+
+> [!info] Rule
+> **Nested function calls evaluate from the inside out:**
+> 1. `average(88, 92, 79)` sums the three numbers (`88 + 92 + 79 = 259`) and divides by `3`, returning `86.33333333333333`.
+> 2. `round(number, 1)` rounds that float to **1 decimal place** (`ndigits=1`), returning **`86.3`**.
+> 3. `print(...)` outputs **`86.3`**.
+
+> [!example] Step-by-Step Trace & Trap Check
+> - **Inner call (`average(88, 92, 79)`):** `(88 + 92 + 79) / 3 = 259 / 3 = 86.3333...`
+> - **Outer call (`round(86.3333..., 1)`):** Second argument `1` specifies 1 digit after the decimal point $\to$ **`86.3`**.
+> - **Distractor Traps:**
+>   - `86` would happen only if the `, 1` argument were omitted (`round(86.3333...)` rounds to the nearest integer).
+>   - `259` forgets the `/ 3` division inside `average()`.
+>   - `86.33` would happen only if the second argument were `2` (`round(..., 2)`).
+
+> [!tip] Mnemonic: "Evaluate Inside Out — And Check `round`'s Second Argument!"
+> `average()` hands `86.333...` straight into `round(..., 1)`, which trims it to **1 decimal place** (`86.3`)!
+
+### Question 10 ([Assessment] Functions)
+What does this code print? (Each option lists the printed lines in order.)
+```python
+message = "global message"
+def show():
+    message = "local message"
+    print(message)
+show()
+print(message)
+```
+
+- `local message` and `global message` ✅
+- `local message` and `local message`
+- `global message` and `global message`
+- `global message` and `local message`
+
+![](../../00-Attachments/Pasted%20image%2020261204222758.png)
+
+> [!info] Rule
+> **Local scope vs. global scope (LEGB rule):** Assigning `message = "local message"` inside `show()` creates a **brand-new local variable** that shadows the global `message` only while `show()` is running—leaving the outer global `message` completely untouched.
+
+> [!example] Execution Order & Scope Trace
+> - **`show()` runs first:**
+>   1. Creates a local variable `message = "local message"`.
+>   2. `print(message)` resolves `message` in local scope first $\to$ prints **`local message`**.
+>   3. `show()` exits and destroys its local scope.
+> - **`print(message)` runs second (at module level):**
+>   - Reads the untouched global variable $\to$ prints **`global message`**.
+> - **Distractor Traps:**
+>   - `local message` and `local message` would only happen if `global message` were explicitly declared inside `show()`.
+>   - `global message` and `local message` reverses the execution order (`show()` is called *before* the outer `print(message)`).
+
+> [!tip] Mnemonic: "What Happens in `show()` Stays in `show()`!"
+> Assigning `message = ...` inside a function creates a temporary local variable that vanishes when the function ends—leaving the outer global `message` untouched!
+
 
