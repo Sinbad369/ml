@@ -222,6 +222,8 @@ else:
 - A `SyntaxError` is raised
 - Nothing is printed
 
+![](../../00-Attachments/Pasted%20image%2020261204153045.png)
+
 > [!info] Rule
 > **`or` separates two independent boolean expressions—it does NOT distribute `day ==` across `"Saturday"`!**
 > - Python groups this as `(day == "Friday") or ("Saturday")`.
@@ -236,4 +238,118 @@ else:
 
 > [!tip] Mnemonic: "Python Is Not English — Repeat the Variable (`day == X or day == Y`) or Use `in`!"
 > A standalone non-empty string like `"Saturday"` after `or` is **always truthy**, turning `if day == "Friday" or "Saturday":` into `if False or True:` for every day of the week!
+
+### Question 7 ([Assessment] Conditions: Making Decisions in Code)
+What does this code print?
+```python
+x = 5
+if 1 < x < 3:
+    print("In range")
+else:
+    print("Out of range")
+```
+
+- A `TypeError` is raised
+- `Out of range` ✅
+- `In range`
+- A `SyntaxError` is raised
+
+![](../../00-Attachments/Pasted%20image%2020261204153206.png)
+
+> [!info] Rule
+> **Chained comparisons (`1 < x < 3`) are 100% valid in Python** and evaluate mathematically as **`(1 < x) and (x < 3)`**:
+> - For `x = 5`: `1 < 5` is `True`, and `5 < 3` is `False` $\to$ `True and False` is **`False`**.
+> - Python skips the `if` branch and runs `else:`, printing **`Out of range`**.
+
+> [!example] Whiteboard / Trap Check
+> - **A `TypeError` is raised** is false—chained comparisons don't evaluate `(1 < x) < 3` (which in C/JavaScript compares `True < 3` and gives a bogus `True`!); Python properly splits `a < b < c` into `a < b and b < c`.
+> - **`In range`** would only print if `x` were strictly between `1` and `3` (like `x = 2`).
+> - **A `SyntaxError` is raised** is the trap—if you come from languages like C, Java, or JS where `1 < x < 3` is either invalid or broken logic, Python explicitly supports mathematical chained comparisons natively!
+
+> [!tip] Mnemonic: "Python Reads Math Like a Human: `1 < x < 3` Means `1 < x and x < 3`!"
+> Unlike other languages that stumble on `1 < x < 3`, Python chains comparisons just like algebra class—and since `5` is not between `1` and `3`, it goes straight to `Out of range`!
+
+
+### Question 8 ([Assessment] Conditions: Making Decisions in Code)
+What does this code print?
+```python
+score = 95
+if score >= 90:
+    print("A")
+if score >= 70:
+    print("B")
+if score >= 50:
+    print("C")
+```
+
+- Only `A`
+- `A` and then `B`
+- Only `C`
+- `A`, then `B`, then `C` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204153419.png)
+
+> [!info] Rule
+> **Consecutive `if` statements are completely independent**—Python tests **every** `if` condition from top to bottom regardless of whether earlier `if` blocks ran:
+> - `95 >= 90` is `True` $\to$ prints **`A`**
+> - `95 >= 70` is `True` $\to$ prints **`B`**
+> - `95 >= 50` is `True` $\to$ prints **`C`**
+> - To make branches **mutually exclusive** (stop after the first `True`), you must use **`elif`** instead of separate `if` statements.
+
+> [!example] Whiteboard / Trap Check
+> - **Only `A`** is the classic trap—that is what an `if / elif / elif` chain would print, because `elif` skips all remaining branches once `score >= 90` succeeds.
+> - **`A` and then `B`** arbitrarily stops after the second `if`, forgetting that the third `if score >= 50:` is also independent and `True`.
+> - **Only `C`** confuses top-to-bottom execution with overwriting a single variable—each `print()` executes immediately as its `if` succeeds.
+
+> [!tip] Mnemonic: "`if / if / if` = Every Door Gets Knocked On; `if / elif / elif` = Walk Through the First Open Door and Leave!"
+> Separate `if` blocks are independent checkpoints—since `95` passes all three checkpoints (`>= 90`, `>= 70`, `>= 50`), all three print in order (`A`, then `B`, then `C`)!
+
+
+
+### Question 9 ([Assessment] Conditions: Making Decisions in Code)
+`score` holds a number. Which message can never be printed, whatever the value of `score`?
+```python
+if score >= 50:
+    print("Pass")
+elif score >= 90:
+    print("Excellent")
+elif score >= 30:
+    print("Retake")
+else:
+    print("Fail")
+```
+
+- `Retake`
+- `Excellent` ✅
+- `Fail`
+- `Pass`
+
+![](../../00-Attachments/Pasted%20image%2020261204153709.png)
+
+> [!info] Rule
+> **Put the strictest / highest threshold first in an `if / elif` chain!** Because `elif` is mutually exclusive (Python stops at the **first** `True` branch), any number with `score >= 90` is **already `>= 50`**, so it always gets caught by `if score >= 50:` (`"Pass"`) and **never reaches** `elif score >= 90:` (`"Excellent"`).
+
+> [!example] Good vs. Bad Ordering
+> **❌ Bad (Dead Branch — `"Excellent"` is unreachable):**
+> ```python
+> if score >= 50:       # Catches 50..100+ (including 95!)
+>     print("Pass")
+> elif score >= 90:     # NEVER reached!
+>     print("Excellent")
+> ```
+> **✅ Good (Strictest / Highest First):**
+> ```python
+> if score >= 90:       # Catches 90+ first
+>     print("Excellent")
+> elif score >= 50:     # Catches 50..89
+>     print("Pass")
+> elif score >= 30:     # Catches 30..49
+>     print("Retake")
+> else:                 # Catches < 30
+>     print("Fail")
+> ```
+
+> [!tip] Mnemonic: "Wide Net on Top Steals Every Big Fish!"
+> Putting `score >= 50` above `score >= 90` is like putting a `>= 50` net upstream of a `>= 90` net—every `90+` fish gets scooped up by `Pass` before it ever swims down to `Excellent`!
+
 
