@@ -146,3 +146,165 @@ In a Colab notebook, cell 1 defines a function `total` and cell 2 calls it. In a
 > Until cell 1 is executed, Python doesn't know `total` exists—calling it in cell 2 immediately triggers `NameError: name 'total' is not defined`!
 
 
+### Question 4 ([Assessment] Functions)
+What does this code print?
+```python
+def reset(items):
+    items = []
+data = [1, 2, 3]
+reset(data)
+print(data)
+```
+
+- `[1, 2, 3]` ✅
+- `None`
+- `[]`
+- It raises a `NameError`
+
+> [!info] Rule
+> **Reassigning a parameter (`items = []`) only rebinds the local variable inside the function—it does NOT modify the caller's list (`data`).** Both `items` and `data` initially point to `[1, 2, 3]`, then `items = []` points `items` to a brand-new empty list while `data` remains untouched as `[1, 2, 3]`.
+
+> [!example] Rebinding (`=`) vs. In-Place Mutation (`.clear()`)
+> **✅ Actual Code (Rebinding `=` leaves `data` unchanged):**
+> ```python
+> def reset(items):
+>     items = []         # Rebinds local 'items' only; caller's 'data' still points to [1, 2, 3]
+> data = [1, 2, 3]
+> reset(data)            # Returns None, which is ignored here
+> print(data)            # Prints [1, 2, 3]
+> ```
+>
+> **⚠️ Trap Comparison (Why `None` and `[]` are wrong):**
+> - **`None` (Option 2 Trap):** `reset(data)` *returns* `None`, so `print(reset(data))` would print `None`—but the code calls `reset(data)` on its own line and then runs `print(data)`!
+> - **`[]` (Option 3 Trap):** Would only print `[]` if the function mutated the shared list in place via `items.clear()` instead of reassigning `items = []`.
+
+> [!tip] Mnemonic: "`items = []` Gives the Local Label a New Box; `items.clear()` Empties the Shared Box!"
+> Reassignment (`=`) never changes what `data` points to outside the function—so `print(data)` still prints **`[1, 2, 3]`**!
+
+
+![](../../00-Attachments/Pasted%20image%2020261204221611.png)
+
+
+### Question 5 ([Assessment] Functions)
+Which definition makes `result = greet("Aisha")` store the string `"Hello Aisha"` in `result`?
+
+- `def greet(name): print("Hello " + name)`
+- `def greet(name): print("Hello " + name)` followed by `return`
+- `def greet(name): return "Hello " + name` ✅
+- `def greet(name): "Hello " + name`
+
+![](../../00-Attachments/Pasted%20image%2020261204221842.png)
+
+> [!info] Rule
+> To store a function's output in a variable (`result = greet("Aisha")`), the function must explicitly send the value back with **`return`**. Without a `return <value>` statement, Python automatically returns **`None`**.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 1 (`print("Hello " + name)`):** Displays `"Hello Aisha"` on screen, then implicitly returns `None` $\to$ `result` becomes `None`.
+> - **Option 2 (`print(...)` + bare `return`):** A bare `return` with no expression also returns `None` $\to$ `result` becomes `None`.
+> - **Option 4 (`"Hello " + name` alone):** Evaluates the string and immediately discards it (functions do *not* implicitly return their last expression in Python) $\to$ `result` becomes `None`.
+
+> [!tip] Mnemonic: "No `return` = `None` Returned!"
+> `print()` shows text to the user, and a bare expression gets thrown away—only **`return "Hello " + name`** hands the string back to be saved in `result`!
+
+
+### Question 6 ([Assessment] Functions)
+One function named `process` computes the average of a list of marks, picks a letter grade, and prints a full report. What is the recommended improvement?
+
+- Add more parameters so it can handle every case
+- Rename it `process_all` so the name covers each job
+- Keep one function, so all the code stays in one place
+- Split it into smaller functions that each do one job ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204222010.png)
+
+> [!info] Rule
+> **Single Responsibility / Composing Small Functions:** Each function should perform **one clear, well-named task** and `return` its result—making individual pieces easy to read, test, debug, and reuse independently without dragging along unrelated `print()` side effects.
+
+> [!example] Code Refactoring (Good vs. Monolithic)
+> **❌ Bad (One giant `process` function doing 3 unrelated jobs):**
+> ```python
+> def process(marks):
+>     avg = sum(marks) / len(marks)
+>     grade = "A" if avg >= 90 else "B"
+>     print(f"Avg: {avg}, Grade: {grade}")   # Tied to printing; can't reuse avg or grade alone!
+> ```
+>
+> **✅ Good (Three focused, reusable functions composed together):**
+> ```python
+> def compute_average(marks):
+>     return sum(marks) / len(marks)
+>
+> def get_letter_grade(avg):
+>     return "A" if avg >= 90 else "B"
+>
+> def print_report(marks):
+>     avg = compute_average(marks)
+>     grade = get_letter_grade(avg)
+>     print(f"Avg: {avg}, Grade: {grade}")
+> ```
+
+> [!tip] Mnemonic: "One Function = One Verb!"
+> Vague names like `process` or `process_all` are a red flag that a function is doing too much—split it into focused helpers (`compute_average`, `get_letter_grade`, `print_report`) so each piece does **one job** cleanly!
+
+
+### Question 7 ([Assessment] Functions)
+What does this code print?
+```python
+def describe(name, city, age):
+    print(name, city, age)
+describe("Sara", age=20, city="Abha")
+```
+
+- `Sara Abha 20` ✅
+- It raises a `TypeError`
+- It raises a `SyntaxError`
+- `Sara 20 Abha`
+
+![](../../00-Attachments/Pasted%20image%2020261204222144.png)
+
+> [!info] Rule
+> **Mixing positional and keyword arguments:** Positional arguments come first and bind left-to-right (`"Sara"` $\to$ `name`), while keyword arguments match parameters **by name in any order** (`age=20` $\to$ `age`, `city="Abha"` $\to$ `city`). Then `print(name, city, age)` prints the parameters in the order listed inside `print(...)`: **`Sara Abha 20`**.
+
+> [!example] Call Binding & Trap Check
+> - **Parameter binding at call time:**
+>   - `"Sara"` (1st positional) $\to$ `name = "Sara"`
+>   - `age=20` (keyword) $\to$ `age = 20`
+>   - `city="Abha"` (keyword) $\to$ `city = "Abha"`
+> - **`Sara 20 Abha` (Option 4 Trap):** Confuses the order passed in `describe(...)` with the order printed in `print(name, city, age)`.
+> - **`SyntaxError` / `TypeError` (Options 2 & 3 Traps):** Only occurs if a positional argument comes *after* a keyword argument (`describe(age=20, "Sara", "Abha")`) or a parameter is assigned twice.
+
+> [!tip] Mnemonic: "Positional Fills Left-to-Right First; Keywords Match Names in Any Order!"
+> Because `city="Abha"` and `age=20` are matched by name, `print(name, city, age)` still outputs **`Sara Abha 20`**!
+
+
+### Question 8 ([Assessment] Functions)
+A built-in function such as `round()` can be used as a “black box”. What does a user need to know to use such a function?
+
+- The exact lines of code written inside the function
+- What it takes in, what it returns, and what it does ✅
+- The names of the variables used inside the function
+- How many times the function has been called so far
+
+![](../../00-Attachments/Pasted%20image%2020261204222352.png)
+
+> [!info] Rule
+> **Black-box abstraction:** To call a function, you only need to know its **interface**—**what inputs (arguments) it expects, what output (`return` value) it produces, and what behavior/purpose it performs**. Internal implementation details (the exact lines of code and local variable names inside the body) are hidden and irrelevant to the caller.
+
+> [!example] Black-Box Interface in Practice (`round()`)
+> **✅ What you need to know (the contract/interface):**
+> ```python
+> # Inputs: a number (and optional ndigits)
+> # Behavior: rounds the number to the given precision
+> # Output: returns the rounded number
+> price = round(3.14159, 2)   # -> 3.14 (works without ever seeing round's C source code!)
+> ```
+>
+> **❌ Distractor Traps:**
+> - **Exact lines of code / internal variable names (Options 1 & 3):** Violate abstraction—internal code and local variables live in local scope and can change completely without breaking callers as long as inputs/outputs stay the same.
+> - **How many times it has been called (Option 4):** Irrelevant—pure functions like `round()` depend only on the arguments passed into the current call.
+
+> [!tip] Mnemonic: "Black Box = Inputs In, Behavior Inside, Output Out!"
+> You don't need to open the hood to drive a car—just know what goes in (parameters), what it does, and what comes back (`return`)!
+
+
+
