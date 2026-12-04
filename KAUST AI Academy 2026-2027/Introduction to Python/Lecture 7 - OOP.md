@@ -180,3 +180,90 @@ print(Student("Aisha", [88, 92, 79]).grade())   # Output: A
 > - **`self.average()`** looks up `average` on the current `Student` instance (`"Aisha"`) and passes `self` automatically.
 > - `(88 + 92 + 79) / 3` evaluates to `86.33...`, which satisfies `>= 85` and returns `"A"`.
 
+### Question 3 ([Assessment] Object-Oriented Programming)
+What happens when this code runs?
+```python
+class Student:
+    def __init__(self, name):
+        self.name = name
+    def __str__(self):
+        print(self.name)
+a = Student("Aisha")
+print(a)
+```
+
+- It prints `Aisha` once and nothing else
+- It prints `Aisha`, then raises a `TypeError` (`__str__` returned `None`) ✅
+- It prints `Aisha` and then `None` on the next line
+- It prints the default text with the class name and a memory address
+
+![](../../00-Attachments/Pasted%20image%2020261204233822.png)
+
+> [!info] Rule
+> **`__str__` must `return` a `str`—never `print()` it!** When `print(a)` runs, Python calls `a.__str__()`:
+> 1. Inside `__str__`, `print(self.name)` runs and outputs **`Aisha`** to the console.
+> 2. Because `__str__` has no `return` statement, it implicitly returns **`None`**.
+> 3. `print(a)` checks the return value of `__str__`, rejects `None` because it is not a string, and immediately raises **`TypeError: __str__ returned non-string (type NoneType)`** (instead of printing `None`).
+
+> [!example] Code Examples (Broken vs. Fixed)
+> **❌ Broken (`print` inside `__str__` $\to$ prints `Aisha`, then crashes with `TypeError`):**
+> ```python
+> class Student:
+>     def __init__(self, name):
+>         self.name = name
+>     def __str__(self):
+>         print(self.name)   # Outputs "Aisha", then implicitly returns None -> TypeError!
+> ```
+>
+> **✅ Fixed (`return` a `str` inside `__str__` $\to$ prints `Aisha` cleanly):**
+> ```python
+> class Student:
+>     def __init__(self, name):
+>         self.name = name
+>     def __str__(self):
+>         return self.name   # Returns str to print(a) -> outputs "Aisha" with no error
+> ```
+
+> [!tip] Mnemonic: "`__str__` Must `return` a String — `print()` Inside `__str__` Triggers `TypeError`!"
+> `print(a)` already does the printing for you; `__str__`'s only job is to **`return`** a `str`!
+
+
+### Question 4 ([Assessment] Object-Oriented Programming)
+What does this code print?
+```python
+class Person:
+    pass
+class Student(Person):
+    pass
+class Instructor(Person):
+    pass
+a = Student()
+print(isinstance(a, Person), type(a) == Person,
+      isinstance(a, Instructor), issubclass(Student, Person))
+```
+
+- `True False False True` ✅
+- `False False False True`
+- `True True False True`
+- `True False True True`
+
+![](../../00-Attachments/Pasted%20image%2020261204234232.png)
+
+> [!info] Rule
+> **`isinstance()` respects inheritance, while `type(a) == Class` checks only exact class identity:**
+> - `isinstance(obj, Class)` returns `True` if `obj` is an instance of `Class` **or any subclass** of `Class`.
+> - `type(obj) == Class` returns `True` **only** if `obj`'s exact runtime class is `Class` (ignoring parent classes).
+> - `issubclass(Sub, Parent)` checks whether class `Sub` inherits from `Parent`.
+
+> [!example] Expression-by-Expression Evaluation (`a = Student()`)
+> - **`isinstance(a, Person)` $\to$ `True`:** `Student` inherits from `Person` ("a `Student` *is-a* `Person`").
+> - **`type(a) == Person` $\to$ `False`:** `type(a)` is `Student`, which is **not** equal to `Person` (Option 3 Trap!).
+> - **`isinstance(a, Instructor)` $\to$ `False`:** `Student` and `Instructor` are sibling subclasses—neither inherits from the other.
+> - **`issubclass(Student, Person)` $\to$ `True`:** `Student(Person)` directly subclasses `Person`.
+> - **Final output:** **`True False False True`**.
+
+> [!tip] Mnemonic: "`isinstance()` Climbs the Family Tree; `type() ==` Checks Only Your Exact Birth Certificate!"
+> Because `a` was born a `Student`, `isinstance(a, Person)` is `True`, but `type(a) == Person` is **`False`**!
+
+
+
