@@ -334,3 +334,77 @@ What is a docstring, and how can someone read the docstring of a class `Student`
 > [!tip] Mnemonic: "Triple Quotes Inside the Top = Docstring; Read It with `help()`!"
 > Comments (`#`) vanish when Python runs, whereas a triple-quoted string at the top of `class Student:` stays attached and pops right up with **`help(Student)`**!
 
+
+### Question 7 ([Assessment] Object-Oriented Programming)
+What happens when this code runs?
+```python
+class Student:
+    def contact(self):
+        print("student")
+class Library:
+    def contact(self):
+        print("library")
+class Room:
+    pass
+for x in [Student(), Library(), Room()]:
+    x.contact()
+```
+
+- A `TypeError` at once, because `Library` is not a kind of `Student`
+- It prints `student` and `library`, then raises an `AttributeError` ✅
+- It prints `student` and `library`; `Room()` is skipped quietly
+- It prints `student`, then fails, because `Library` has no parent class
+
+![](../../00-Attachments/Pasted%20image%2020261204235915.png)
+
+> [!info] Rule
+> **Duck typing ("If it walks like a duck and quacks like a duck..."):** Python does **not** check inheritance or shared base classes before calling `x.contact()`. As long as an object has a `.contact()` method at runtime, the call succeeds—and if an object lacks that attribute (`Room()`), Python immediately raises **`AttributeError: 'Room' object has no attribute 'contact'`** (it never skips missing methods quietly).
+
+> [!example] Loop Iteration Trace & Distractor Traps
+> - **Iteration 1 (`x = Student()`):** Has `.contact()` $\to$ prints **`student`**.
+> - **Iteration 2 (`x = Library()`):** Has `.contact()` (no shared parent needed!) $\to$ prints **`library`**.
+> - **Iteration 3 (`x = Room()`):** Has no `.contact()` method $\to$ crashes with **`AttributeError: 'Room' object has no attribute 'contact'`**.
+> - **Distractor Traps:**
+>   - **Options 1 & 4 (`TypeError` / fails on `Library`):** Confuse Python with statically typed languages (like Java/C++) that require a common superclass or interface.
+>   - **Option 3 (`Room()` is skipped quietly):** Python never silently ignores missing methods—calling a nonexistent method always raises `AttributeError` unless wrapped in `try/except` or checked with `hasattr()`.
+
+> [!tip] Mnemonic: "Duck Typing Checks Methods at Runtime — No Parent Needed, No Quiet Skipping!"
+> `Student` and `Library` both "quack" (`.contact()`), so both print fine—then `Room()` fails to quack and triggers **`AttributeError`**!
+
+### Question 8 ([Assessment] Object-Oriented Programming)
+Which statement about `__str__` and `__repr__` is correct?
+
+- `print(a)` always uses `__repr__`; `__str__` is used only by `help(a)`
+- A class must define both of them, or `print(a)` raises a `TypeError`
+- `__str__` is meant for debugging output, and `__repr__` for end users
+- `print(a)` uses `__str__`, or `__repr__` if there is no `__str__` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261205000439.png)
+
+> [!info] Rule
+> **`__str__` is for end users (readable display), and `__repr__` is for developers/debugging (unambiguous representation):**
+> - When you run **`print(a)`** or `str(a)`, Python looks for **`__str__` first**—and if `__str__` is not defined on the class, Python **falls back to `__repr__`**.
+> - When you inspect `a` in the REPL/console or inside a list (`[a]`), Python calls **`__repr__`** directly (never falling back to `__str__`).
+
+> [!example] Fallback Behavior & Distractor Traps
+> **✅ Good (`__repr__` acts as fallback when `__str__` is omitted):**
+> ```python
+> class Student:
+>     def __init__(self, name):
+>         self.name = name
+>     def __repr__(self):
+>         return f"Student({self.name!r})"
+>
+> a = Student("Aisha")
+> print(a)   # No __str__ defined -> falls back to __repr__ -> prints: Student('Aisha')
+> ```
+>
+> **❌ Distractor Traps:**
+> - **Option 1 (`print(a)` always uses `__repr__`):** Backwards—`print(a)` prefers `__str__`, and `help(a)` reads docstrings (`__doc__`), not `__str__`.
+> - **Option 2 (must define both or `TypeError`):** Neither is required—Python inherits default implementations from `object`.
+> - **Option 3 (your selected option):** Swaps their roles—`__str__` is for **end users**, while `__repr__` is for **debugging/developers**.
+
+> [!tip] Mnemonic: "`__str__` = User String; `__repr__` = Developer Backup!"
+> `print(a)` checks `__str__` first for a friendly user string, and automatically falls back to **`__repr__`** if `__str__` isn't defined!'
+
+
