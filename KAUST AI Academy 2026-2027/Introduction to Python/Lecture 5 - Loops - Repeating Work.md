@@ -87,3 +87,85 @@ In a nested loop, how does the inner loop run?
 > Before the hour hand moves forward by `1`, the minute hand has to complete a **full 60-minute lap**—every single hour!
 
 
+### Question 2 ([Assessment] Loops: Repeating Work)
+Which line, placed in the blank, makes this code print `Aisha 92` and then `Omar 78`?
+```python
+grades = {"Aisha": 92, "Omar": 78}
+____________
+    print(name, score)
+```
+
+- `for name in grades.items():`
+- `for name, score in grades:`
+- `for name, score in grades.keys():`
+- `for name, score in grades.items():` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204214557.png)
+
+> [!info] Rule
+> To unpack **both** the key (`name`) and value (`score`) on every iteration of a dictionary loop, you must call **`.items()`** (`for name, score in grades.items():`), which yields `(key, value)` pairs. Looping directly over `grades` or `grades.keys()` yields **only the keys** (`"Aisha"`, `"Omar"`).
+
+> [!example] Code Examples (Good vs. Crashes)
+> **✅ Good (`grades.items()` yields `(key, value)` pairs):**
+> ```python
+> grades = {"Aisha": 92, "Omar": 78}
+> for name, score in grades.items():
+>     print(name, score)   # Aisha 92, then Omar 78
+> ```
+>
+> **❌ Option 1 Trap (`NameError: name 'score' is not defined`):**
+> ```python
+> for name in grades.items():
+>     print(name, score)   # name becomes ("Aisha", 92), and score is never created!
+> ```
+>
+> **❌ Options 2 & 3 Trap (`ValueError: too many values to unpack`):**
+> ```python
+> for name, score in grades:         # Yields "Aisha" (5 chars) -> tries to unpack 5 chars into 2 variables!
+> for name, score in grades.keys():  # Same crash: yields only keys, not (key, value) pairs!
+> ```
+
+> [!tip] Mnemonic: "2 Variables Need `.items()` — 1 Variable Gets Only Keys!"
+> If your `for` header unpacks **two** variables (`name, score`), you need **two** items per step—only `grades.items()` delivers `(key, value)` pairs!
+
+
+### Question 3 ([Assessment] Loops: Repeating Work)
+The programmer wanted to print only the final total. What does this code print?
+```python
+total = 0
+for n in [1, 2, 3]:
+    total += n
+    print(total)
+```
+
+- `1`, `2` and `3`, one per line
+- `6` only
+- `1`, `3` and `6`, one per line ✅
+- `6`, three times
+
+![](../../00-Attachments/Pasted%20image%2020261204215221.png)
+
+> [!info] Rule
+> Because **`print(total)` is indented inside the `for` loop**, it runs on **every single iteration** instead of once at the end—printing the running cumulative sum after each element (`0+1 = 1`, `1+2 = 3`, `3+3 = 6`). To print only the final total (`6`), unindent `print(total)` to column `0` outside the loop.
+
+> [!example] Code Examples (Good vs. Buggy Indentation)
+> **❌ Buggy (`print(total)` indented inside loop $\to$ prints running totals):**
+> ```python
+> total = 0
+> for n in [1, 2, 3]:
+>     total += n
+>     print(total)   # Runs 3 times: prints 1, then 3, then 6
+> ```
+>
+> **✅ Good (`print(total)` unindented outside loop $\to$ prints final total only):**
+> ```python
+> total = 0
+> for n in [1, 2, 3]:
+>     total += n
+> print(total)       # Runs once after loop finishes: prints 6
+> ```
+
+> [!tip] Mnemonic: "Indented `print()` = Live Running Commentary; Unindented `print()` = Final Scoreboard!"
+> Keeping `print(total)` indented inside the loop makes Python announce the score after **every** play (`1`, `3`, `6`) instead of waiting until the game ends (`6`)!
+
+
