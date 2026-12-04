@@ -106,3 +106,77 @@ A `Student` class needs a helper `is_passing(score)` that only checks whether a 
 > Because `is_passing(score)` only inspects the `score` argument passed in, it needs neither `self` nor `cls`—making **`@staticmethod`** the exact right fit!
 
 
+### Question 2 ([Assessment] Object-Oriented Programming)
+What happens when this code runs?
+```python
+class Student:
+    def __init__(self, name, scores):
+        self.name = name
+        self.scores = scores
+    def average(self):
+        return sum(self.scores) / len(self.scores)
+    def grade(self):
+        if average() >= 85:
+            return "A"
+        return "B"
+print(Student("Aisha", [88, 92, 79]).grade())
+```
+
+- A `NameError`: the name `average` is not defined ✅
+- It prints `B`
+- A `TypeError`: `average()` is missing the argument `self`
+- It prints `A`
+
+![](../../00-Attachments/Pasted%20image%2020261204232931.png)
+
+> [!info] Rule
+> **Inside a class, methods are NOT automatically in local or global scope—you must call them on `self` (`self.average()`).** Because `grade()` writes bare `average()` instead of `self.average()`, Python searches local/enclosing/global/built-in scopes (LEGB), skips the `class Student` namespace, and raises **`NameError: name 'average' is not defined`**.
+
+> [!example] Code Examples (Good vs. `NameError` vs. `TypeError` Traps)
+> **✅ Good (`self.average()` looks up the method on the instance):**
+> ```python
+> def grade(self):
+>     if self.average() >= 85:   # 86.33 >= 85 -> True -> returns "A"
+>         return "A"
+>     return "B"
+> ```
+>
+> **❌ Actual Code (bare `average()` $\to$ `NameError`):**
+> ```python
+> def grade(self):
+>     if average() >= 85:        # NameError: name 'average' is not defined
+> ```
+>
+> **❌ Option 3 Trap (`TypeError` would only happen if called via the class without `self`):**
+> ```python
+> def grade(self):
+>     if Student.average() >= 85: # TypeError: average() missing 1 required positional argument: 'self'
+> ```
+
+> [!tip] Mnemonic: "Inside a Class, Always Prefix Sibling Methods with `self.`!"
+> Python doesn't implicitly attach `self.` like Java or C++—writing bare `average()` looks outside the class and immediately triggers **`NameError`**!
+
+
+### Working Version: Calling a Sibling Method Inside a Class
+
+```python
+class Student:
+    def __init__(self, name, scores):
+        self.name = name
+        self.scores = scores
+
+    def average(self):
+        return sum(self.scores) / len(self.scores)
+
+    def grade(self):
+        if self.average() >= 85:   # ✅ Prefix sibling method with self.
+            return "A"
+        return "B"
+
+print(Student("Aisha", [88, 92, 79]).grade())   # Output: A
+```
+
+> [!info] Why It Works Now
+> - **`self.average()`** looks up `average` on the current `Student` instance (`"Aisha"`) and passes `self` automatically.
+> - `(88 + 92 + 79) / 3` evaluates to `86.33...`, which satisfies `>= 85` and returns `"A"`.
+
