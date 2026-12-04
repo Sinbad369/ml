@@ -156,3 +156,55 @@ Doubling one million numbers takes far less time with a NumPy array than with a 
 > A Python `list` chases 1 million scattered pointers; NumPy marches straight through **one contiguous block of identical numbers in a single C loop**!
 
 
+### Question 5 ([Assessment] NumPy and Vectorized Computing)
+Each line below has a bug. Which one fails silently, with no error and no warning?
+
+- `p = a[0:2]; p[:] = 0`, meant to leave `a` unchanged ✅
+- `0 <= a <= 100` on an array `a`
+- `np.array([1, 2, 3]) + np.array([1, 2])`
+- `a.append(4)` on an array `a`
+
+![](../../00-Attachments/Pasted%20image%2020261205011332.png)
+
+> [!info] Rule
+> **Basic slicing (`a[0:2]`) returns a VIEW that shares memory with the original array `a`—NOT a copy!** Modifying `p[:] = 0` overwrites `a[0]` and `a[1]` directly in place with **zero errors and zero warnings**, silently corrupting `a`. (To leave `a` unchanged, you must write `p = a[0:2].copy()`.)
+
+> [!example] Why the Other Three Raise Immediate Errors
+> - **Option 1 (`p = a[0:2]; p[:] = 0`):** Silent bug—`a` gets mutated to `[0, 0, ...]` without any exception or warning.
+> - **Option 2 (`0 <= a <= 100`):** Chained comparison expands to `(0 <= a) and (a <= 100)`, raising **`ValueError: The truth value of an array with more than one element is ambiguous`** (must use `(0 <= a) & (a <= 100)`).
+> - **Option 3 (`np.array([1, 2, 3]) + np.array([1, 2])`):** Shapes `(3,)` and `(2,)` cannot broadcast together, raising **`ValueError: operands could not be broadcast together with shapes (3,) (2,)`**.
+> - **Option 4 (`a.append(4)`):** `ndarray` has no `.append()` method (that belongs to Python `list`), raising **`AttributeError: 'numpy.ndarray' object has no attribute 'append'`**.
+
+> [!tip] Mnemonic: "A Slice Is a Window (`VIEW`), Not a Photocopy (`COPY`)!"
+> Painting over the window (`p[:] = 0`) paints right onto the original array `a`—silently, with no error and no warning!
+
+
+### Question 6 ([Assessment] NumPy and Vectorized Computing)
+Using the broadcasting rule (line the shapes up from the right; each pair of sizes must be equal or one of them must be 1), which pair of shapes can be broadcast together?
+
+- `(3, 4)` and `(4,)` ✅
+- `(2, 3)` and `(3, 2)`
+- `(4, 3)` and `(4,)`
+- `(3, 4)` and `(3,)`
+
+> [!info] Rule
+> **Right-align both shapes, pad missing leading dimensions with `1`, and compare each column from right to left:** every pair of aligned sizes must either be **equal** or have **one equal to `1`**.
+
+> [!example] Right-Aligned Shape Check for All 4 Options
+> - **✅ Option 1: `(3, 4)` and `(4,)` $\to$ Compatible!**
+>   ```text
+>   Shape A: (3, 4)
+>   Shape B: (1, 4)  <- right-aligned, padded with 1 on the left
+>   Result:  (3, 4)  <- right col: 4 == 4 (match); left col: 3 vs 1 (broadcasts!)
+>   ```
+> - **❌ Option 2: `(2, 3)` and `(3, 2)` $\to$ `ValueError`**
+>   - Right column compares `3` vs `2` (neither equal nor `1`).
+> - **❌ Option 3: `(4, 3)` and `(4,)` (your selected option) $\to$ `ValueError`**
+>   - Right-aligning gives `(4, 3)` vs `(1, 4)` $\to$ right column compares `3` vs `4` (fails!).
+> - **❌ Option 4: `(3, 4)` and `(3,)` $\to$ `ValueError`**
+>   - Right-aligning gives `(3, 4)` vs `(1, 3)` $\to$ right column compares `4` vs `3` (fails!).
+
+> [!tip] Mnemonic: "Flush Right First — A 1-D `(n,)` Always Matches the Number of Columns `(rows, n)`!"
+> Flush `(4,)` to the right under `(3, 4)` so `4` lines up under `4`—giving `(3, 4)` and `(1, 4)`!
+
+
