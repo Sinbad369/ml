@@ -74,4 +74,85 @@ A model stores 10 million weights as floats. When the extra precision is not nee
 > Dropping from `float64` to `float32` cuts memory in half (`4 bytes` vs. `8 bytes`) and matches the native speed of **GPUs**!
 
 
+### Question 2 ([Assessment] NumPy and Vectorized Computing)
+Which data is a better fit for a Python list than for a NumPy array?
+
+- A record holding a name, an email address and an age ✅
+- One million sensor readings that all need rescaling
+- A 1000 by 1000 grid of pixel brightness values
+- A table of exam marks to be averaged per subject
+
+![](../../00-Attachments/Pasted%20image%2020261205010209.png)
+
+> [!info] Rule
+> **Heterogeneous mixed-type records fit Python `list`s (or `dict`s), while large, homogeneous numeric grids/series fit NumPy `ndarray`s:**
+> - A **Python `list`** holds references to arbitrary, mixed Python types (`["Aisha", "aisha@example.com", 21]`) without forcing type conversion.
+> - A **NumPy array** requires a single uniform `dtype` across every element—putting strings and an integer into `np.array(...)` upcasts the integer `21` into the string `"21"` (`dtype='<U17'`), breaking numeric operations!
+
+> [!example] Why the Other Options Belong in NumPy
+> - **Option 1 (`["Aisha", "aisha@example.com", 21]`):** Mixed `str` + `int` record $\to$ better in a Python `list` (or `dict`).
+> - **Option 2 (One million sensor readings to rescale):** Large 1-D homogeneous numeric array $\to$ vectorized math (`readings * scale`) in NumPy is orders of magnitude faster than a Python loop.
+> - **Option 3 (1000 × 1000 grid of pixel brightness values):** 2-D numeric image matrix (`shape=(1000, 1000)`) $\to$ textbook NumPy use case.
+> - **Option 4 (Table of exam marks averaged per subject):** 2-D numeric matrix averaged along `axis=0` (`marks.mean(axis=0)`) $\to$ built directly for NumPy.
+
+> [!tip] Mnemonic: "Mixed Types = Python `list`; Uniform Numbers = NumPy Array!"
+> Name (`str`), email (`str`), and age (`int`) mix different data types—making a **Python list** the natural fit!
+
+
+### Question 3 ([Assessment] NumPy and Vectorized Computing)
+What does this print?
+```python
+import numpy as np
+mid = np.array([60, 81])
+fin = np.array([70, 90])
+avg = (mid + fin) / 2
+print(avg[0], avg.dtype)
+```
+
+- `65 float64`
+- `65.0 int64`
+- `65 int64`
+- `65.0 float64` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261205010701.png)
+
+> [!info] Rule
+> **True division (`/`) in NumPy ALWAYS promotes integer arrays to `float64`—even when the numbers divide evenly!** Just like standard Python (`130 / 2` $\to$ `65.0`), the `/` operator performs floating-point division across the entire array (`[65.0, 85.5]`), turning `avg` into a `float64` array so `avg[0]` prints as **`65.0`** and `avg.dtype` is **`float64`**.
+
+> [!example] Step-by-Step Array Trace & Distractor Traps
+> - **`mid` and `fin`:** Both start as `int64` arrays (`[60, 81]` and `[70, 90]`).
+> - **`mid + fin`:** Element-wise addition $\to$ `array([130, 171])` (still `int64`).
+> - **`(mid + fin) / 2`:** True division `/` upcasts the entire result array to `float64` $\to$ `array([65.0, 85.5])`.
+> - **`print(avg[0], avg.dtype)`:** Outputs **`65.0 float64`**.
+> - **Distractor Traps:**
+>   - **`65 int64` (your selected option):** Would only happen if floor division `//` were used (`(mid + fin) // 2` $\to$ `array([65, 85])` with `dtype=int64`).
+>   - **`65 float64` / `65.0 int64`:** Impossible combinations—a `float64` scalar prints with its trailing `.0` (`65.0`), and an `int64` scalar cannot store `.0`.
+
+> [!tip] Mnemonic: "Single Slash `/` Always Makes `float64` — Even for `130 / 2`!"
+> Because NumPy arrays must hold one uniform `dtype` and `171 / 2` is `85.5`, true division `/` turns the whole array into **`float64`**, making `avg[0]` print as **`65.0`**!
+
+
+### Question 4 ([Assessment] NumPy and Vectorized Computing)
+Doubling one million numbers takes far less time with a NumPy array than with a list comprehension over a list. What is the main reason?
+
+- The array compresses its numbers, so there is less data to read and process
+- Its numbers share one type and sit side by side in memory, run over by one C loop ✅
+- NumPy splits the Python loop across all CPU cores without being told to
+- The array keeps a separate pointer to every number, so each one can be found directly
+
+![](../../00-Attachments/Pasted%20image%2020261205011001.png)
+
+> [!info] Rule
+> **Vectorization = Homogeneous `dtype` + Contiguous Memory + Compiled C Loop:**
+> - All elements in a NumPy array share a **single fixed data type** (`dtype`) and sit **side by side in one contiguous block of RAM** (CPU cache-friendly, zero pointer-chasing, zero per-element type checks).
+> - Operations like `arr * 2` execute inside a **single compiled C loop** (often using SIMD CPU instructions) instead of running a Python bytecode loop with dynamic type lookups on every single element.
+
+> [!example] Why the Distractors Are Wrong
+> - **Option 1 (compresses its numbers):** NumPy stores raw, uncompressed fixed-width numbers (e.g., 8 bytes each for `float64`)—it uses less RAM than a Python `list` simply because it avoids 28-byte Python object wrappers + 8-byte pointers, not compression.
+> - **Option 3 (your selected option — splits across all CPU cores automatically):** Basic element-wise arithmetic like `arr * 2` runs on a **single CPU thread** (not automatic multi-core parallelism); its speed comes from contiguous memory and C-level vectorization.
+> - **Option 4 (keeps a separate pointer to every number):** That describes a **Python `list`**, not a NumPy array! NumPy computes any element's address directly via `base_address + index * itemsize`.
+
+> [!tip] Mnemonic: "One Type + Side-by-Side Memory + One C Loop = Vectorized Speed!"
+> A Python `list` chases 1 million scattered pointers; NumPy marches straight through **one contiguous block of identical numbers in a single C loop**!
+
 
