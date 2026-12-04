@@ -136,14 +136,104 @@ Which line reads a whole number typed by the user so that it can be used in arit
 - `n = int(input("Number: "))` ✅
 - `n = input(int("Number: "))`
 
+![](../../00-Attachments/Pasted%20image%2020261204151938.png)
+
 > [!info] Rule
 > **`input(prompt)` ALWAYS returns a `str`**, even when the user types digits like `"42"`. Wrapping `input()` inside **`int(...)`** (`n = int(input("Number: "))`) converts that returned string into an integer (`int`) so it can be used directly in arithmetic (`n + 1`, `n * 2`, etc.).
 
 > [!example] Whiteboard / Trap Check
-> - **`n = input("Number: ")`** leaves `n` as a string (`"42"`), so arithmetic like `n + 1` raises a `TypeError`[cite: 19].
-> - **`n = int("Number: ")`** never prompts the user and immediately crashes with `ValueError: invalid literal for int() with base 10: 'Number: '`[cite: 19].
-> - **`n = input(int("Number: "))`** evaluates inside-out, calling `int("Number: ")` first and crashing with the exact same `ValueError` before `input()` ever runs[cite: 19].
+> - **`n = input("Number: ")`** leaves `n` as a string (`"42"`), so arithmetic like `n + 1` raises a `TypeError`.
+> - **`n = int("Number: ")`** never prompts the user and immediately crashes with `ValueError: invalid literal for int() with base 10: 'Number: '`.
+> - **`n = input(int("Number: "))`** evaluates inside-out, calling `int("Number: ")` first and crashing with the exact same `ValueError` before `input()` ever runs.
 
 > [!tip] Mnemonic: "Read First (`input`), Cast Second (`int`) — Inside-Out!"
-> Python evaluates nested calls from the inside out: `input("Number: ")` catches the user's text first, then the outer `int(...)` transforms that text into a real number[cite: 19]!
+> Python evaluates nested calls from the inside out: `input("Number: ")` catches the user's text first, then the outer `int(...)` transforms that text into a real number!
+
+
+### Question 4 ([Assessment] Conditions: Making Decisions in Code)
+What happens when this code runs?
+```python
+score = 75
+if score >= 60
+    print("You passed")
+```
+
+- It raises a `SyntaxError` ✅
+- It raises an `IndentationError`
+- It prints `You passed`
+- It prints nothing
+
+![](../../00-Attachments/Pasted%20image%2020261204152317.png)
+
+> [!info] Rule
+> Every compound header statement in Python (`if`, `elif`, `else`, `for`, `while`, `def`) **must end with a colon (`:`)** (`if score >= 60:`). Leaving off the trailing colon violates Python's grammar rules and immediately raises `SyntaxError: expected ':'` before any code runs.
+
+> [!example] Whiteboard / Trap Check
+> - **Option 2** (`It raises an IndentationError`) is false because line 3 (`    print("You passed")`) is properly indented by 4 spaces—the mistake is on line 2 (`if score >= 60` missing `:`).
+> - **Option 3** (`It prints You passed`) is the trap—your brain auto-completes the missing `:` when reading quickly, so Python never executes line 3 and crashes at parse time instead.
+> - **Option 4** (`It prints nothing`) would only happen if the syntax were valid and `score` were less than `60`.
+
+> [!tip] Mnemonic: "No Colon, No Code — `if` Without `:` Is an Instant `SyntaxError`!"
+> Think of the colon `:` at the end of `if score >= 60:` as the doorway into the indented block—without the colon, Python hits a brick wall (`SyntaxError`) before the program even starts!
+
+
+### Question 5 ([Assessment] Conditions: Making Decisions in Code)
+Python reports an `IndentationError` for this code. Which line causes it?
+```python
+x = 5
+if x > 3:
+    print("big")
+        print("very big")
+print("end")
+```
+
+- `if x > 3:`
+- `print("end")`
+- `print("very big")` ✅
+- `print("big")`
+
+![](../../00-Attachments/Pasted%20image%2020261204152704.png)
+
+> [!info] Rule
+> Every statement inside the **same block** must stay at the **exact same indentation level**—you can only increase indentation right after a line ending with a colon (`:`). Because `print("big")` is NOT a block header (no `:`), indenting `print("very big")` further to the right raises `IndentationError: unexpected indent`.
+
+> [!example] Whiteboard / Trap Check
+> - **`if x > 3:`** is at column 0 (top level), matching `x = 5`, so it is completely valid.
+> - **`print("big")`** is the first line after `:`, which establishes the block's indentation level (4 spaces)—completely valid.
+> - **`print("very big")`** jumps to 8 spaces without a preceding `:`, immediately triggering `IndentationError: unexpected indent`.
+> - **`print("end")`** returns cleanly to column 0 (top level), ending the `if` block—completely valid.
+
+> [!tip] Mnemonic: "No Colon, No Stepping Right!"
+> Only a colon (`:`) unlocks the next indentation step—stepping further right after a plain `print()` hits a wall (`IndentationError: unexpected indent`)!
+
+
+### Question 6 ([Assessment] Conditions: Making Decisions in Code)
+What does this code print?
+```python
+day = "Monday"
+if day == "Friday" or "Saturday":
+    print("Weekend")
+else:
+    print("Workday")
+```
+
+- `Workday`
+- `Weekend` ✅
+- A `SyntaxError` is raised
+- Nothing is printed
+
+> [!info] Rule
+> **`or` separates two independent boolean expressions—it does NOT distribute `day ==` across `"Saturday"`!**
+> - Python groups this as `(day == "Friday") or ("Saturday")`.
+> - `"Monday" == "Friday"` evaluates to `False`, so Python checks the right side: `"Saturday"`.
+> - Because `"Saturday"` is a **non-empty string**, it is **truthy** (`bool("Saturday") == True`), so the `if` condition succeeds and prints **`Weekend`**!
+> - **Fix:** Write `if day == "Friday" or day == "Saturday":` or `if day in ("Friday", "Saturday"):`.
+
+> [!example] Whiteboard / Trap Check
+> - **`Workday`** is the classic English-reading trap—humans read `day == "Friday" or "Saturday"` as *"is `day` equal to Friday or Saturday?"*, whereas Python sees `False or "Saturday"` $\to$ `"Saturday"` (truthy), so `else` never runs!
+> - **A `SyntaxError` is raised** is false—evaluating a string as a truthy boolean expression is 100% valid Python syntax.
+> - **Nothing is printed** is false—one branch of an `if / else` block always runs.
+
+> [!tip] Mnemonic: "Python Is Not English — Repeat the Variable (`day == X or day == Y`) or Use `in`!"
+> A standalone non-empty string like `"Saturday"` after `or` is **always truthy**, turning `if day == "Friday" or "Saturday":` into `if False or True:` for every day of the week!
 
