@@ -47,3 +47,31 @@
 > - **1-D shape `(n,)` vs. 2-D column `(n, 1)` / row `(1, n)`:** A 1-D array `(3,)` has no orientation until reshaped (`arr[:, None]` or `arr.reshape(-1, 1)`).
 > - **Fixed-length string truncation:** `a = np.array(["cat", "dog"])` gets dtype `<U3`—assigning `a[0] = "elephant"` silently truncates it to `"ele"`!
 
+
+### Question 1 ([Assessment] NumPy and Vectorized Computing)
+A model stores 10 million weights as floats. When the extra precision is not needed, why does the lecture suggest `float32` over `float64`?
+
+- It allows the array to grow with `append` later on
+- It can hold larger numbers than `float64` without overflow
+- It uses half the memory and is the standard type on GPUs ✅
+- It stores decimals exactly, so no rounding errors occur
+
+![](../../00-Attachments/Pasted%20image%2020261205010016.png)
+
+> [!info] Rule
+> **`float32` (4 bytes / 32 bits) uses exactly half the RAM/VRAM of `float64` (8 bytes / 64 bits)**—cutting 10 million weights from ~80 MB down to ~40 MB—and is the native, high-throughput floating-point format optimized for **GPUs** and deep learning frameworks.
+
+> [!example] Memory Footprint & Distractor Traps
+> - **Memory calculation for 10,000,000 weights:**
+>   - `float64`: $10{,}000{,}000 \times 8\text{ bytes} = 80\text{ MB}$
+>   - `float32`: $10{,}000{,}000 \times 4\text{ bytes} = 40\text{ MB}$ (half the memory, twice the memory-bandwidth efficiency!)
+> - **Distractor Traps:**
+>   - **Option 1 (`append` later on):** NumPy arrays have fixed size regardless of `dtype`—changing `float64` to `float32` does not make them dynamically resizable.
+>   - **Option 2 (hold larger numbers without overflow):** Backwards—`float64` has *more* exponent bits ($\approx 1.8 \times 10^{308}$ max) than `float32` ($\approx 3.4 \times 10^{38}$ max), so `float32` overflows *sooner*, not later.
+>   - **Option 4 (stores decimals exactly):** Both `float32` and `float64` are binary IEEE-754 floating-point types—neither represents base-10 decimals like `0.1` exactly.
+
+> [!tip] Mnemonic: "32 Bits = Half of 64 Bits = Half the RAM & Built for GPUs!"
+> Dropping from `float64` to `float32` cuts memory in half (`4 bytes` vs. `8 bytes`) and matches the native speed of **GPUs**!
+
+
+
