@@ -353,3 +353,47 @@ else:
 > Putting `score >= 50` above `score >= 90` is like putting a `>= 50` net upstream of a `>= 90` net—every `90+` fish gets scooped up by `Pass` before it ever swims down to `Excellent`!
 
 
+### Question 10 ([Assessment] Conditions: Making Decisions in Code)
+The rule: under 18 gets junior membership; 18 or older without a card is asked to register; 18 or older with a card gets full membership. `has_card` is `True` or `False`. Which condition goes in the blank?
+```python
+if age < 18:
+    print("Junior membership")
+elif ____:
+    print("Register for a card")
+else:
+    print("Full membership")
+```
+
+- `not has_card` ✅
+- `has_card`
+- `age >= 18 and has_card`
+- `age < 18 and not has_card`
+
+![](../../00-Attachments/Pasted%20image%2020261204154019.png)
+
+> [!info] Rule
+> **Implicit context in `elif`:** Because `if age < 18:` already caught everyone under 18, reaching `elif` guarantees **`age >= 18` is already `True`**—so you only need to check the remaining condition (`not has_card`) to catch "18 or older without a card", leaving `else:` for "18 or older with a card" (`has_card == True`).
+
+> [!example] Good vs. Bad Logic
+> **✅ Good (`elif not has_card:`):**
+> ```python
+> if age < 18:
+>     print("Junior membership")     # age < 18
+> elif not has_card:
+>     print("Register for a card")   # age >= 18 AND has_card == False
+> else:
+>     print("Full membership")       # age >= 18 AND has_card == True
+> ```
+>
+> **❌ Bad (`elif has_card:` — Option 2 Trap):**
+> ```python
+> if age < 18:
+>     print("Junior membership")
+> elif has_card:
+>     print("Register for a card")   # Wrong! Prints "Register" when they ALREADY have a card!
+> ```
+
+> [!tip] Mnemonic: "`elif` Inherits the Opposite of `if`!"
+> Getting past `if age < 18:` automatically means `age >= 18`—so `elif not has_card:` cleanly translates to *"18 or older AND no card"* without repeating `age >= 18`!
+
+
