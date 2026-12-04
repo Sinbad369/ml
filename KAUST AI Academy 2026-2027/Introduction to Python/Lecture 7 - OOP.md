@@ -408,3 +408,84 @@ Which statement about `__str__` and `__repr__` is correct?
 > `print(a)` checks `__str__` first for a friendly user string, and automatically falls back to **`__repr__`** if `__str__` isn't defined!'
 
 
+### Question 9 ([Assessment] Object-Oriented Programming)
+What does this code print?
+```python
+class Student:
+    def __init__(self, name):
+        self.name = name
+    @classmethod
+    def from_text(cls, text):
+        return cls(text.strip().upper())
+s = Student.from_text("  aisha ")
+print(s.name + "!")
+```
+
+- An `AttributeError`: the class `Student` has no attribute `name`
+- An error, because `cls(...)` cannot be called inside the class
+- A `TypeError`: `from_text()` is missing the argument `cls`
+- `AISHA!` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261205001048.png)
+
+> [!info] Rule
+> **`@classmethod` as an alternative constructor (factory method):** When you call `Student.from_text("  aisha ")`, Python automatically passes the class `Student` as `cls`. Inside the method, calling `cls(...)` runs `Student("AISHA")`, creating and returning a brand-new `Student` instance whose `s.name` is `"AISHA"`.
+
+> [!example] Step-by-Step Execution & Distractor Traps
+> - **Call `Student.from_text("  aisha ")`:**
+>   1. `cls` automatically receives `Student`, and `text` receives `"  aisha "`.
+>   2. `text.strip().upper()` cleans whitespace and uppercases $\to$ `"AISHA"`.
+>   3. `cls("AISHA")` calls `Student("AISHA")` $\to$ invokes `__init__(self, "AISHA")`, setting `self.name = "AISHA"`.
+>   4. Returns the new `Student` object, assigned to `s`.
+> - **`print(s.name + "!")`:** Concatenates `"AISHA" + "!"` $\to$ prints **`AISHA!`**.
+> - **Distractor Traps:**
+>   - **Option 1 (`AttributeError`):** `s` is a `Student` *instance* (not the `Student` class), so `s.name` exists and equals `"AISHA"`.
+>   - **Option 2 (your selected option):** Calling `cls(...)` inside a `@classmethod` is completely valid—it is the standard Python idiom for alternative constructors.
+>   - **Option 3 (`TypeError`):** `@classmethod` binds `cls` automatically, just like instance methods bind `self`.
+
+> [!tip] Mnemonic: "`@classmethod` + `cls(...)` = Alternative Constructor Factory!"
+> `cls` *is* `Student`—so `cls("AISHA")` simply builds and returns a fresh `Student("AISHA")` instance, making `s.name + "!"` print **`AISHA!`**!
+
+
+### Question 10 ([Assessment] Object-Oriented Programming)
+What happens when this code runs?
+```python
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+    @property
+    def area(self):
+        return self.width * self.height
+r = Rectangle(3, 4)
+r.area = 50
+print(r.area)
+```
+
+- It prints `50`
+- An `AttributeError`, because `area` has no setter ✅
+- It prints `12`; the assignment is quietly ignored
+- A `TypeError`, because `area` is a method
+
+![](../../00-Attachments/Pasted%20image%2020261205001240.png)
+
+> [!info] Rule
+> **A `@property` without a matching `@<name>.setter` is read-only.** Reading `r.area` calls the getter and returns `12`, while trying to assign `r.area = 50` immediately raises **`AttributeError: property 'area' of 'Rectangle' object has no setter`**.
+
+> [!example] Read-Only `@property` vs. Setter & Distractor Traps
+> **❌ Actual Code (No `@area.setter` $\to$ `AttributeError` on assignment):**
+> ```python
+> r = Rectangle(3, 4)
+> print(r.area)   # Works -> 12
+> r.area = 50     # AttributeError: property 'area' of 'Rectangle' object has no setter
+> ```
+>
+> **❌ Distractor Traps:**
+> - **Option 1 (`It prints 50` — your selected option):** Unlike a regular attribute, a `@property` descriptor intercepts `r.area = 50` instead of overwriting `r.__dict__["area"]`.
+> - **Option 3 (`It prints 12; the assignment is quietly ignored`):** Python never silently ignores invalid attribute assignments; it raises `AttributeError`.
+> - **Option 4 (`TypeError`):** `@property` wraps the function in a `property` descriptor object, so attempting to set it without a setter raises **`AttributeError`**, not `TypeError`.
+
+> [!tip] Mnemonic: "`@property` Alone = Read-Only; Writing Without `@area.setter` = `AttributeError`!"
+> Because `area` only defines a getter (`@property`) and no `@area.setter`, `r.area = 50` is blocked immediately with **`AttributeError`**!
+
+
