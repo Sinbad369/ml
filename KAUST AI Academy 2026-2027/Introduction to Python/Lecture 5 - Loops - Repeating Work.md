@@ -169,3 +169,221 @@ for n in [1, 2, 3]:
 > Keeping `print(total)` indented inside the loop makes Python announce the score after **every** play (`1`, `3`, `6`) instead of waiting until the game ends (`6`)!
 
 
+### Question 4 ([Assessment] Loops: Repeating Work)
+When this code runs, how many times does `print(value)` run, and how many times does `print()` run?
+```python
+grid = [[1, 2, 3], [4, 5, 6]]
+for row in grid:
+    for value in row:
+        print(value)
+    print()
+```
+
+- `6` and `1`
+- `6` and `6`
+- `3` and `2`
+- `6` and `2` ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204215417.png)
+
+> [!info] Rule
+> **Indentation determines which loop owns each statement:**
+> - `grid` has **2 rows** (`[1, 2, 3]` and `[4, 5, 6]`), so the outer loop (`for row in grid:`) runs **2 times**.
+> - `print(value)` is indented **8 spaces** (inside the inner loop `for value in row:`), so it runs for every item in every row: $2 \times 3 =$ **`6` times**.
+> - `print()` is indented **4 spaces** (inside the outer loop, *after* the inner loop finishes), so it runs once per row: **`2` times**.
+
+> [!example] Code Examples (Indentation Scope Comparison)
+> **✅ Actual Code (`6` and `2`):**
+> ```python
+> for row in [[1, 2, 3], [4, 5, 6]]:   # Runs 2 times
+>     for value in row:               # Runs 3 times per row (6 total)
+>         print(value)                # 8 spaces -> runs 6 times
+>     print()                         # 4 spaces -> runs 2 times (once per row)
+> ```
+>
+> **❌ Trap Variations (`6 and 1` vs `6 and 6`):**
+> ```python
+> # 6 and 1: print() at 0 spaces (outside both loops -> runs once at very end)
+> # 6 and 6: print() at 8 spaces (inside inner loop -> runs after every single number)
+> ```
+
+> [!tip] Mnemonic: "Count the Indentation Columns: 8 Spaces = Per Cell (`6`), 4 Spaces = Per Row (`2`), 0 Spaces = Once (`1`)!"
+> `print(value)` lives 2 levels deep (runs for all 6 numbers), while `print()` lives 1 level deep (runs once after each of the 2 rows)!
+
+
+### Question 5 ([Assessment] Loops: Repeating Work)
+A program must keep asking for a password until the user types the correct one. Which loop fits this task best?
+
+- A `while` loop, since the number of tries is not known ✅
+- A nested `for` loop, one level per attempt
+- A `for` loop over `range(3)`, one pass per attempt
+- A `for` loop over the characters of the password
+
+![](../../00-Attachments/Pasted%20image%2020261204215520.png)
+
+> [!info] Rule
+> Use a **`while` loop** for **indefinite / condition-controlled repetition**—when you do not know in advance how many attempts or iterations it will take before a condition becomes `True` (`password == "secret"`). Use a `for` loop when iterating over a fixed collection or known count.
+
+> [!example] Code Examples (Good vs. Bad Loop Choice)
+> **✅ Good (`while` loop — runs until condition is met, whether 1 try or 50):**
+> ```python
+> password = ""
+> while password != "secret123":
+>     password = input("Enter password: ")
+> print("Access granted!")
+> ```
+>
+> **❌ Bad (`for` loop over `range(3)` — Option 3 Trap):**
+> ```python
+> for attempt in range(3):
+>     password = input("Enter password: ")
+> # Stops after 3 tries even if the user hasn't entered the right password yet!
+> ```
+>
+> **❌ Bad (`for` loop over password characters — Option 4 Trap):**
+> ```python
+> for ch in "secret123":
+>     # Loops 9 times over 's', 'e', 'c'... instead of prompting until correct!
+> ```
+
+> [!tip] Mnemonic: "Unknown Tries $\to$ `while`; Known Count or Container $\to$ `for`!"
+> You can't predict whether a user gets their password right on try #1 or try #12, so a condition-driven **`while`** loop is the exact right tool!
+
+
+### Question 6 ([Assessment] Loops: Repeating Work)
+What happens when this code is run?
+```python
+for i in range(3)
+    print(i)
+```
+
+- It prints `0`, then stops with an error
+- A `SyntaxError`, and nothing is printed ✅
+- `0 1 2 3` is printed, one number per line
+- `0 1 2` is printed, one number per line
+
+![](../../00-Attachments/Pasted%20image%2020261204215643.png)
+
+> [!info] Rule
+> Every compound header statement in Python (`for`, `while`, `if`, `elif`, `else`, `def`) **must end with a colon (`:`)** (`for i in range(3):`). Because Python compiles the entire file into bytecode **before running line 1**, a missing colon raises `SyntaxError: expected ':'` immediately and **nothing is printed**.
+
+> [!example] Code Examples (Good vs. Crashes)
+> **❌ Bad (`for i in range(3)` missing `:` $\to$ `SyntaxError` before anything runs):**
+> ```python
+> for i in range(3)
+>     print(i)   # SyntaxError: expected ':' (prints NOTHING)
+> ```
+>
+> **✅ Good (`for i in range(3):` with `:` $\to$ prints `0`, `1`, `2`):**
+> ```python
+> for i in range(3):
+>     print(i)   # Prints 0, 1, 2 (one per line)
+> ```
+
+> [!tip] Mnemonic: "Check the Colon First, Count `range()` Second!"
+> Always scan the end of `for ...` for the trailing colon `:` before tracing `range(3)`—without `:`, Python refuses to execute even the first iteration!
+
+
+### Question 7 ([Assessment] Loops: Repeating Work)
+You want the loop variable `i` to take the values `1, 2, . . . , 10`, including `10`. Which loop header is right?
+
+- `for i in range(10):`
+- `for i in range(0, 10, 1):`
+- `for i in range(1, 11):` ✅
+- `for i in range(1, 10):`
+
+![](../../00-Attachments/Pasted%20image%2020261204215803.png)
+
+> [!info] Rule
+> **`range(start, stop)` is half-open `[start, stop)`**—it includes `start` and stops at **`stop - 1`** (`stop` is always excluded). To start at `1` and include `10`, you must set `start = 1` and `stop = 11` (`range(1, 11)`).
+
+> [!example] Code Examples (Good vs. Off-By-One Traps)
+> **✅ Good (`range(1, 11)` $\to$ `1, 2, 3, 4, 5, 6, 7, 8, 9, 10`):**
+> ```python
+> for i in range(1, 11):
+>     print(i)   # Starts at 1, stops right before 11 (includes 10)
+> ```
+>
+> **❌ Option 4 Trap (`range(1, 10)` $\to$ stops at `9`!):**
+> ```python
+> for i in range(1, 10):
+>     print(i)   # Prints 1..9 — leaves out 10!
+> ```
+>
+> **❌ Options 1 & 2 Trap (`range(10)` and `range(0, 10, 1)` $\to$ `0..9`):**
+> ```python
+> for i in range(10):
+>     print(i)   # Starts at 0 and stops at 9 (both wrong!)
+> ```
+
+> [!tip] Mnemonic: "`stop` Is a Brick Wall — Add `+ 1` to Include the Last Number!"
+> `range(1, 11)` walks from `1` up to the `11` brick wall and stops at `10`!
+
+### Question 8 ([Assessment] Loops: Repeating Work)
+You want only the odd numbers from a list `nums`. Which approach is the safe one?
+
+- Loop over `nums` and use `continue` to drop each even `n`
+- Loop over `nums` and append each odd `n` to a new empty list ✅
+- Loop over `nums` and call `nums.remove(n)` for each even `n`
+- Loop over `nums` and `break` right after each `nums.remove(n)`
+
+![](../../00-Attachments/Pasted%20image%2020261204215946.png)
+
+> [!info] Rule
+> **Never mutate (add/remove items from) a list while iterating over it.** Removing an element shifts all subsequent items left by one index while Python's internal loop index keeps advancing—causing it to **silently skip elements**. The safe pattern is to initialize a new list (`odds = []`) before the loop and `.append()` matching items into it.
+
+> [!example] Code Examples (Good vs. Silent Skip Bug)
+> **✅ Good (Build a new list — visits every element safely):**
+> ```python
+> nums = [2, 4, 3, 5]
+> odds = []
+> for n in nums:
+>     if n % 2 != 0:
+>         odds.append(n)
+> # odds == [3, 5]
+> ```
+>
+> **❌ Bad (`nums.remove(n)` while looping — Option 3 Trap):**
+> ```python
+> nums = [2, 4, 3, 5]
+> for n in nums:
+>     if n % 2 == 0:
+>         nums.remove(n)   # Removes 2 -> 4 shifts to index 0, loop moves to index 1 (3)!
+> # nums == [4, 3, 5] -> 4 was silently skipped!
+> ```
+>
+> **❌ Option 1 & 4 Traps:**
+> - **`continue` alone** only skips the rest of the loop body—it does not modify or build any list unless paired with `.append()`.
+> - **`break` after `remove(n)`** exits the entire loop after removing just the *first* even number.
+
+> [!tip] Mnemonic: "Don't Saw Off the Branch You're Standing On — Collect Into a New Basket!"
+> Mutating `nums` mid-loop shifts the floor under Python's feet and skips neighbors; always `.append()` into a fresh `odds = []` list!
+
+
+### Question 9 ([Assessment] Loops: Repeating Work)
+Which line builds the same list as this loop?
+```python
+squares = []
+for n in numbers:
+    squares.append(n * n)
+```
+
+- `squares = [for n in numbers: n * n]`
+- `squares = [n * n for n in numbers]` ✅
+- `squares = {n * n for n in numbers}`
+- `squares = [n in numbers for n * n]`
+
+![](../../00-Attachments/Pasted%20image%2020261204220216.png)
+
+> [!info] Rule
+> **List comprehension syntax:** `[expression for item in iterable]` uses square brackets `[]` with the **output expression first** (`n * n`), followed immediately by `for n in numbers` (with **no colon**).
+
+> [!example] Whiteboard / Trap Check
+> - **`squares = [for n in numbers: n * n]`** raises a `SyntaxError`—the expression (`n * n`) must come *before* `for`, and comprehensions never use a colon `:`.
+> - **`squares = {n * n for n in numbers}`** uses curly braces `{}`, which builds a **`set`** (unordered, removes duplicates) instead of a `list`.
+> - **`squares = [n in numbers for n * n]`** reverses the `for ... in ...` order, raising a `SyntaxError`.
+
+> [!tip] Mnemonic: "What to Keep Goes First (`[n * n]`), Where It Comes From Goes Second (`for n in numbers`)!"
+> Square brackets `[]` guarantee a **list**, and putting the value `n * n` up front without a colon gives `[n * n for n in numbers]`!
+
+
