@@ -266,4 +266,71 @@ print(isinstance(a, Person), type(a) == Person,
 > Because `a` was born a `Student`, `isinstance(a, Person)` is `True`, but `type(a) == Person` is **`False`**!
 
 
+### Question 5 ([Assessment] Object-Oriented Programming)
+In the lecture, `aisha.average()` replaces `average(students["Aisha"]["scores"])`. Which object-oriented idea does this show?
+
+- Polymorphism: `average()` gives the same result for objects of every class
+- Abstraction: `average()` is an abstract method that each student overrides
+- Inheritance: `Student` takes `average()` from Python’s built-in list class
+- Encapsulation: the data and the code that works on it live in the object ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204234824.png)
+
+> [!info] Rule
+> **Encapsulation** is the core OOP principle of **bundling data (attributes like `self.scores`) together with the methods that operate on that data (`average(self)`) inside a single object (`aisha`)**. Instead of storing raw dictionaries externally (`students["Aisha"]["scores"]`) and passing them into standalone functions (`average(...)`), the object owns both its state and its behavior (`aisha.average()`).
+
+> [!example] Procedural Dicts vs. Encapsulated Object
+> **❌ Procedural / Unencapsulated (data and behavior live separately):**
+> ```python
+> students = {"Aisha": {"scores": [88, 92, 79]}}
+> average(students["Aisha"]["scores"])   # Caller must dig into nested dict keys manually
+> ```
+>
+> **✅ Encapsulated (`Student` object bundles `scores` + `average()` together):**
+> ```python
+> aisha = Student("Aisha", [88, 92, 79])
+> aisha.average()   # Data (self.scores) and method (.average()) live together in the object
+> ```
+>
+> **❌ Distractor Traps:**
+> - **Polymorphism (Option 1):** Means different classes respond to the same method name in their *own* way—not giving the "same result for every class."
+> - **Abstraction (Option 2):** Instances (`aisha`) don't override abstract methods—*subclasses* override `@abstractmethod` definitions from an `ABC`.
+> - **Inheritance (Option 3):** Python's built-in `list` class has no `.average()` method, and `Student` does not inherit from `list`.
+
+> [!tip] Mnemonic: "Encapsulation = Data + Methods Packed in One Capsule!"
+> Moving from `average(students["Aisha"]["scores"])` to `aisha.average()` puts the **data** (`scores`) and the **code that uses it** (`average()`) inside the same object capsule!
+
+
+### Question 6 ([Assessment] Object-Oriented Programming)
+What is a docstring, and how can someone read the docstring of a class `Student`?
+
+- A triple-quoted string first in the class body, shown by `help(Student)` ✅
+- A `#` comment written just above the class, shown by `print(Student)`
+- A string stored in `self.doc`, shown by printing `a.doc` for an object `a`
+- A string returned by `__init__`, shown each time a new object of the class is created
+
+![](../../00-Attachments/Pasted%20image%2020261204235154.png)
+
+> [!info] Rule
+> **Docstrings (`"""..."""`):** A docstring is a triple-quoted string literal placed as the **very first statement inside a module, class, or function body**. Python automatically attaches it to the object's `.__doc__` attribute, and you can read it anytime with **`help(Student)`** or `print(Student.__doc__)`.
+
+> [!example] Docstring Usage & Distractor Traps
+> **✅ Good (Triple-quoted string first inside `class Student:`):**
+> ```python
+> class Student:
+>     """Represents a student and their course scores."""
+>     def __init__(self, name):
+>         self.name = name
+>
+> help(Student)            # Displays the formatted docstring
+> print(Student.__doc__)   # -> Represents a student and their course scores.
+> ```
+>
+> **❌ Distractor Traps:**
+> - **`#` comment above the class (Option 2):** Python's parser completely ignores `#` comments at runtime, and `print(Student)` just outputs `<class '__main__.Student'>`.
+> - **`self.doc` / `a.doc` (Option 3):** Python uses double underscores (`Student.__doc__`), not a plain `self.doc` attribute.
+> - **Returned by `__init__` (Option 4):** `__init__` must always return `None`—returning a string from `__init__` raises a `TypeError`!
+
+> [!tip] Mnemonic: "Triple Quotes Inside the Top = Docstring; Read It with `help()`!"
+> Comments (`#`) vanish when Python runs, whereas a triple-quoted string at the top of `class Student:` stays attached and pops right up with **`help(Student)`**!
 
