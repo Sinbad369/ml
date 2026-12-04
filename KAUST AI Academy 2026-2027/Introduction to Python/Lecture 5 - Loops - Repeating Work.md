@@ -387,3 +387,38 @@ for n in numbers:
 > Square brackets `[]` guarantee a **list**, and putting the value `n * n` up front without a colon gives `[n * n for n in numbers]`!
 
 
+### Question 10 ([Assessment] Loops: Repeating Work)
+What does this code print?
+```python
+for n in [3, 5, 7]:
+    if n % 2 == 0:
+        print("even found")
+        break
+else:
+    print("no even number")
+```
+
+- `no even number`, once ✅
+- `even found`, once
+- `no even number`, three times
+- Nothing is printed
+
+![](../../00-Attachments/Pasted%20image%2020261204220439.png)
+
+> [!info] Rule
+> **`for / else` in Python:** Notice `else:` is aligned at column `0` with `for`, **not** indented under `if`! A loop's `else:` block runs **once at the very end** if and only if the loop finished normally **without hitting `break`**:
+> - `n = 3`: `3 % 2 == 0` is `False`
+> - `n = 5`: `5 % 2 == 0` is `False`
+> - `n = 7`: `7 % 2 == 0` is `False`
+> - Because `break` never ran, Python executes the `else:` block once and prints **`no even number`**.
+
+> [!example] Whiteboard / Trap Check
+> - **`even found`, once** would only happen if the list contained an even number (e.g., `[3, 4, 7]`), which would print `"even found"`, trigger `break`, and **skip** the `else:` block completely.
+> - **`no even number`, three times** is the classic indentation trap—that would only happen if `else:` were indented 4 spaces under `if n % 2 == 0:` instead of aligned with `for`.
+> - **Nothing is printed** is false—because `break` never executes, the loop's `else:` block is guaranteed to run once.
+
+> [!tip] Mnemonic: "`for / else` = 'Else If No `break` Happened'!"
+> Think of `else:` aligned with `for` as a fallback detector for search loops: if `break` never rescued you early, `else:` runs **once** at the finish line!
+
+
+
