@@ -318,3 +318,62 @@ print(L[0], a[0])
 > `L` stays safe at **`0`**, while `a` gets overwritten through the view to **`99`**, printing **`0 99`**!
 
 
+### Question 10 ([Assessment] NumPy and Vectorized Computing)
+What does this print?
+```python
+import numpy as np
+a = np.arange(0, 10, 2)
+b = np.linspace(0, 1, 5)
+print(len(a), a[-1], len(b), b[-1])
+```
+
+- `5 8 5 0.8`
+- `5 8 5 1.0` ✅
+- `6 10 5 1.0`
+- `5 8 1 0.0`
+
+![](../../00-Attachments/Pasted%20image%2020261205013653.png)
+
+> [!info] Rule
+> **`np.arange(start, stop, step)` is stop-EXCLUSIVE (like `range()`), while `np.linspace(start, stop, num)` is stop-INCLUSIVE and always returns floats:**
+> - `np.arange(0, 10, 2)` steps by `2` up to—but **excluding**—`10`, giving `array([0, 2, 4, 6, 8])` (`len` = **`5`**, last element = **`8`**).
+> - `np.linspace(0, 1, 5)` generates **`5`** evenly spaced floats **including both endpoints `0.0` and `1.0`**, giving `array([0.  , 0.25, 0.5 , 0.75, 1.  ])` (`len` = **`5`**, last element = **`1.0`**).
+
+> [!example] Array Values & Distractor Traps
+> - **Array `a` (`np.arange(0, 10, 2)`):** `[0, 2, 4, 6, 8]` $\to$ `len(a)` = **`5`**, `a[-1]` = **`8`**.
+> - **Array `b` (`np.linspace(0, 1, 5)`):** `[0.0, 0.25, 0.5, 0.75, 1.0]` $\to$ `len(b)` = **`5`**, `b[-1]` = **`1.0`**.
+> - **Final output:** **`5 8 5 1.0`**.
+> - **Distractor Traps:**
+>   - **`5 8 5 0.8` (Option 1):** Confuses `linspace(0, 1, 5)` with `arange(0, 1, 0.2)` (which would stop at `0.8`).
+>   - **`6 10 5 1.0` (Option 3):** Falsely assumes `np.arange` includes the stop value `10`.
+>   - **`5 8 1 0.0` (Option 4):** Confuses the 3rd argument (`5` = number of points) with a step size larger than `1`.
+
+> [!tip] Mnemonic: "`arange` Stops Before `stop`; `linspace` Lands Right ON `stop`!"
+> `arange(0, 10, 2)` stops before `10` at **`8`** (`5` items), while `linspace(0, 1, 5)` lands right on **`1.0`** (`5` items)—printing **`5 8 5 1.0`**!
+
+
+### `np.linspace()` Fencepost Rule & Step Size
+How `np.linspace(start, stop, num)` calculates evenly spaced points between two endpoints:
+
+- `np.linspace(0, 1, 5)` $\to$ `array([0.  , 0.25, 0.5 , 0.75, 1.  ])` ✅
+- `np.linspace(0, 1, 6)` $\to$ `array([0. , 0.2, 0.4, 0.6, 0.8, 1. ])`
+
+> [!info] Rule
+> **Fencepost Rule ($\text{num} - 1$ gaps):** Because `np.linspace(start, stop, num)` **includes both `start` and `stop`**, placing `num` points creates **`num - 1` equal intervals** between them:
+> $$\text{step} = \frac{\text{stop} - \text{start}}{\text{num} - 1}$$
+> - Dividing `[0, 1]` into **5 points** creates **$5 - 1 = 4$ gaps**, so each step is $\frac{1 - 0}{4} = \mathbf{0.25}$.
+> - Getting a step of **$0.2$** requires **6 points** ($6 - 1 = 5$ gaps $\to \frac{1}{5} = 0.2$).
+
+> [!example] Side-by-Side Comparison
+> ```python
+> import numpy as np
+>
+> np.linspace(0, 1, 5)   # 5 points, 4 gaps of 0.25 -> [0.0, 0.25, 0.5, 0.75, 1.0]
+> np.linspace(0, 1, 6)   # 6 points, 5 gaps of 0.20 -> [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+> np.arange(0, 1, 0.2)   # step=0.2, stop-exclusive  -> [0.0, 0.2, 0.4, 0.6, 0.8] (5 points, stops before 1.0!)
+> ```
+
+> [!tip] Mnemonic: "5 Fenceposts = 4 Gaps (`num - 1`)!"
+> Divide the total span by **`num - 1`**, not `num`—5 points from `0` to `1` means 4 quarters (**`0.25`** each), while steps of `0.2` take **6** points!
+
+
