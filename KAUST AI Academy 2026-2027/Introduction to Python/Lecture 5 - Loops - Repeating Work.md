@@ -55,3 +55,35 @@
 > ```
 
 
+### Question 1 ([Assessment] Loops: Repeating Work)
+In a nested loop, how does the inner loop run?
+
+- Side by side with the outer loop, one step each
+- Once in total, before the outer loop starts
+- Once in total, after the outer loop has finished
+- In full, once for every iteration of the outer loop ✅
+
+![](../../00-Attachments/Pasted%20image%2020261204214218.png)
+
+> [!info] Rule
+> In a nested loop, the **inner loop runs completely from start to finish during every single iteration of the outer loop** (`total iterations = outer_count * inner_count`).
+
+> [!example] Code Example (Good vs. Misconception)
+> **✅ Actual Execution (`2 outer * 3 inner = 6 total runs`):**
+> ```python
+> for hour in range(2):          # Outer loop: 0, 1
+>     for minute in range(3):    # Inner loop runs 0, 1, 2 in full each time!
+>         print(hour, minute)
+> # Output: (0,0), (0,1), (0,2), then (1,0), (1,1), (1,2)
+> ```
+>
+> **❌ Option 1 Misconception ("Side by side / lockstep"):**
+> - Stepping together (`(0,0)`, `(1,1)`) only happens with `zip()`, **never** with nested `for` loops.
+>
+> **❌ Options 2 & 3 Misconception ("Sequential / one after another"):**
+> - Running once before or once after only happens when two `for` loops are unindented at the same level, not nested inside each other.
+
+> [!tip] Mnemonic: "Hours Are the Outer Loop, Minutes Are the Inner Loop!"
+> Before the hour hand moves forward by `1`, the minute hand has to complete a **full 60-minute lap**—every single hour!
+
+
